@@ -43,53 +43,89 @@
     }
   }
 
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      Object.entries(attrs).forEach(([key, val]) => {
+        if (val === undefined || val === null) return;
+        if (key === "className") {
+          node.className = val;
+        } else if (key === "textContent") {
+          node.textContent = val;
+        } else if (key.startsWith("data-") || key.startsWith("aria-") || key === "type" || key === "title" || key === "role") {
+          node.setAttribute(key, String(val));
+        } else {
+          node[key] = val;
+        }
+      });
+    }
+    if (Array.isArray(children)) {
+      children.forEach((child) => {
+        if (child === null || child === undefined) return;
+        node.appendChild(typeof child === "string" ? document.createTextNode(child) : child);
+      });
+    } else if (typeof children === "string") {
+      node.textContent = children;
+    }
+    return node;
+  }
+
+  function scrollToElement(target) {
+    if (!target) return;
+    target.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  function flashElement(node) {
+    if (!node || prefersReducedMotion()) return;
+    node.classList.remove("catalog-flash");
+    void node.offsetWidth;
+    node.classList.add("catalog-flash");
+    setTimeout(() => node.classList.remove("catalog-flash"), 950);
+  }
+
   function formatMXN(amount) {
     return "$" + Math.round(amount).toLocaleString("es-MX");
   }
 
   // ==========================================================================
-  // 1. PRISM COSMIC CANVAS (FONDO INTERACTIVO VIVO LIGERO 60FPS)
+  // 1. PRISM COSMIC CANVAS (LIGERO EN DESKTOP, DESACTIVADO EN MÓVIL Y OCULTO)
   // ==========================================================================
   function initPrismCanvas() {
     const canvas = document.getElementById("prism-canvas");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const isCoarse = Boolean(window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    if (!canvas || prefersReducedMotion() || isCoarse || window.innerWidth < 1024) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
+
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
     const colors = ["#ffe07d", "#22eefc", "#ff3b94", "#a78bfa", "#34d399"];
-    const count = Math.min(44, Math.max(18, Math.floor(width / 34)));
+    const count = Math.min(14, Math.max(8, Math.floor(width / 120)));
     const particles = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 2.2 + 0.9,
-      vx: (Math.random() - 0.5) * 0.32,
-      vy: (Math.random() - 0.5) * 0.32,
+      r: Math.random() * 2 + 1,
+      vx: (Math.random() - 0.5) * 0.25,
+      vy: (Math.random() - 0.5) * 0.25,
       color: colors[Math.floor(Math.random() * colors.length)],
-      alpha: Math.random() * 0.5 + 0.2
+      alpha: Math.random() * 0.4 + 0.2
     }));
 
-    let mouse = { x: width * 0.5, y: height * 0.35 };
-    window.addEventListener("mousemove", (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    }, { passive: true });
-
-    window.addEventListener("resize", () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }, { passive: true });
+    let rafId = null;
 
     function draw() {
+      rafId = null;
+      if (document.hidden || window.innerWidth < 1024) return;
+
       ctx.clearRect(0, 0, width, height);
-
-      const grad = ctx.createRadialGradient(mouse.x, mouse.y, 10, mouse.x, mouse.y, 300);
-      grad.addColorStop(0, "rgba(157, 110, 255, 0.11)");
-      grad.addColorStop(0.5, "rgba(34, 238, 252, 0.04)");
-      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
-
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         p.x += p.vx;
@@ -104,89 +140,171 @@
         ctx.fillStyle = p.color;
         ctx.globalAlpha = p.alpha;
         ctx.fill();
-
-        const dx = p.x - mouse.x;
-        const dy = p.y - mouse.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140) {
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(mouse.x, mouse.y);
-          ctx.strokeStyle = p.color;
-          ctx.globalAlpha = (1 - dist / 140) * 0.2;
-          ctx.lineWidth = 0.85;
-          ctx.stroke();
-        }
       }
       ctx.globalAlpha = 1;
-      requestAnimationFrame(draw);
+      rafId = requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
-  }
 
-  // ==========================================================================
-  // 2. LENIS SMOOTH SCROLL + GSAP EVOLUCIÓN DE BLOQUE CONTINUO
-  // ==========================================================================
-  function initSmoothScrollAndGSAP() {
-    const header = document.getElementById("main-header");
+    function startLoop() {
+      if (!rafId && !document.hidden && window.innerWidth >= 1024) {
+        rafId = requestAnimationFrame(draw);
+      }
+    }
 
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 36) {
-        header?.classList.add("is-scrolled");
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      if (width < 1024) {
+        stopLoop();
       } else {
-        header?.classList.remove("is-scrolled");
+        startLoop();
       }
     }, { passive: true });
 
-    if (typeof window.Lenis !== "undefined") {
-      const lenis = new window.Lenis({
-        duration: 1.05,
-        smoothWheel: true
-      });
-      function raf(time) {
-        lenis.raf(time);
-        requestAnimationFrame(raf);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopLoop();
+      } else {
+        startLoop();
       }
-      requestAnimationFrame(raf);
+    });
 
-      if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
-        lenis.on("scroll", window.ScrollTrigger.update);
+    startLoop();
+  }
+
+  // ==========================================================================
+  // 2. NAVEGACIÓN SUAVE NATIVA + INTERSECTION OBSERVER + HUD 60 FPS
+  // ==========================================================================
+  function initSmoothScrollAndGSAP() {
+    const reduced = prefersReducedMotion();
+
+    // Navegación suave unificada para todos los enlaces internos (#verticales, etc.)
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener("click", (e) => {
+        const href = anchor.getAttribute("href");
+        if (!href || href === "#") return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        const mobilePanel = document.getElementById("mobile-menu-panel");
+        const mobileBtn = document.getElementById("mobile-menu-btn");
+        if (mobilePanel && !mobilePanel.classList.contains("hidden")) {
+          mobilePanel.classList.add("hidden");
+          mobileBtn?.setAttribute("aria-expanded", "false");
+        }
+        scrollToElement(target);
+      });
+    });
+
+    const revealNodes = document.querySelectorAll(".reveal-up");
+    if (reduced || typeof window.IntersectionObserver === "undefined") {
+      revealNodes.forEach((node) => {
+        node.style.opacity = "1";
+        node.style.transform = "none";
+      });
+      return;
+    }
+
+    const revealObserver = new window.IntersectionObserver((entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = "1";
+          entry.target.style.transform = "none";
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+
+    revealNodes.forEach((node) => {
+      revealObserver.observe(node);
+    });
+  }
+
+  function initHudNavigation() {
+    const header = document.getElementById("main-header");
+    const progressBar = document.getElementById("hud-scroll-progress");
+    const navLinks = Array.from(document.querySelectorAll("[data-nav-link]"));
+    const trackedIds = ["inicio", "productos", "promo-mantenimiento", "verticales", "calculadora", "metodologia", "contacto"];
+    const sections = trackedIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    let scrollTicking = false;
+    let isScrolledState = false;
+    let lastPct = "";
+
+    function recalcMaxScroll() {
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    }
+
+    function updateScrollHud() {
+      scrollTicking = false;
+      const y = window.scrollY;
+
+      const shouldScrollClass = y > 36;
+      if (header && shouldScrollClass !== isScrolledState) {
+        isScrolledState = shouldScrollClass;
+        header.classList.toggle("is-scrolled", shouldScrollClass);
+      }
+
+      if (progressBar) {
+        const pct = `${Math.min(100, Math.max(0, (y / maxScroll) * 100)).toFixed(1)}%`;
+        if (pct !== lastPct) {
+          lastPct = pct;
+          progressBar.style.width = pct;
+        }
       }
     }
 
-    if (typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined") {
-      window.gsap.registerPlugin(window.ScrollTrigger);
+    window.addEventListener("scroll", () => {
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScrollHud);
+      }
+    }, { passive: true });
 
-      const stages = document.querySelectorAll("[data-stage-bg]");
-      stages.forEach((sec) => {
-        const bgColor = sec.getAttribute("data-stage-bg");
-        window.ScrollTrigger.create({
-          trigger: sec,
-          start: "top 55%",
-          end: "bottom 55%",
-          onEnter: () => { document.body.style.backgroundColor = bgColor; },
-          onEnterBack: () => { document.body.style.backgroundColor = bgColor; }
-        });
-      });
+    window.addEventListener("resize", () => {
+      recalcMaxScroll();
+      if (!scrollTicking) {
+        scrollTicking = true;
+        requestAnimationFrame(updateScrollHud);
+      }
+    }, { passive: true });
 
-      window.gsap.utils.toArray(".reveal-up").forEach((el) => {
-        window.gsap.fromTo(
-          el,
-          { y: 28, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.68,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: el,
-              start: "top 90%",
-              once: true
-            }
-          }
-        );
+    updateScrollHud();
+
+    if (sections.length === 0 || navLinks.length === 0 || typeof window.IntersectionObserver === "undefined") return;
+
+    function setActiveLink(activeId) {
+      navLinks.forEach((link) => {
+        const isCurrent = link.getAttribute("data-nav-link") === activeId;
+        link.classList.toggle("active", isCurrent);
+        if (isCurrent) {
+          link.setAttribute("aria-current", "page");
+        } else {
+          link.removeAttribute("aria-current");
+        }
       });
     }
+
+    const navObserver = new window.IntersectionObserver((entries) => {
+      for (let i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) {
+          setActiveLink(entries[i].target.id);
+          break;
+        }
+      }
+    }, { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 });
+
+    sections.forEach((sec) => navObserver.observe(sec));
   }
 
   // ==========================================================================
@@ -311,11 +429,11 @@
         tabBtns.forEach((b) => {
           const active = b === btn;
           b.className = active
-            ? "shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer"
-            : "shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer";
+            ? "shrink-0 min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer"
+            : "shrink-0 min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer";
         });
         renderPedestalCarousel();
-        if (track) track.scrollTo({ left: 0, behavior: "smooth" });
+        if (track) track.scrollTo({ left: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
       });
     });
 
@@ -348,43 +466,46 @@
   }
 
   // ==========================================================================
-  // 4. CATÁLOGO DE 17 SERVICIOS AGRUPADO DE 4 EN 4 POR FILA HORIZONTAL
-  //    En móvil: filas horizontales deslizables (evita bajar 17 tarjetas)
-  //    En PC (lg): filas horizontales de 4 columnas limpias
+  // 4. CATÁLOGO DE 17 SERVICIOS + SELECTOR DE MISIÓN EN 1 CLIC (DOM SEGURO)
   // ==========================================================================
   function getCategoryMeta(cat) {
     if (cat === "Desarrollo") {
       return {
-        label: "Desarrollo",
-        badgeClass: "bg-cyan-400/20 text-cyan-200 border-cyan-300/40",
+        label: "Web, Software y Nube",
+        badgeClass: "bg-cyan-400/20 text-cyan-100 border-cyan-300/45",
         accentText: "text-cyan-300"
       };
     }
     if (cat === "Diseno") {
       return {
-        label: "Diseño & Arte",
-        badgeClass: "bg-fuchsia-400/20 text-fuchsia-200 border-fuchsia-300/40",
+        label: "Diseño, Arte y Video",
+        badgeClass: "bg-fuchsia-400/20 text-fuchsia-100 border-fuchsia-300/45",
         accentText: "text-fuchsia-300"
       };
     }
     return {
-      label: "Estrategia Ops",
-      badgeClass: "bg-amber-400/20 text-amber-200 border-amber-300/40",
+      label: "Logística y Estrategia",
+      badgeClass: "bg-amber-400/20 text-amber-100 border-amber-300/45",
       accentText: "text-amber-300"
     };
   }
 
-  function chunkArray(arr, size) {
-    const chunks = [];
-    for (let i = 0; i < arr.length; i += size) {
-      chunks.push(arr.slice(i, i + size));
-    }
-    return chunks;
+  function resetCatalogFilters() {
+    state.activeVerticalCategory = "all";
+    state.verticalSearch = "";
+    const searchInput = document.getElementById("vertical-search-input");
+    if (searchInput) searchInput.value = "";
+    document.querySelectorAll("[data-mission-filter], [data-mission-target]").forEach((m) => {
+      m.classList.remove("is-active");
+    });
+    updateVerticalFilterButtons();
+    renderVerticals();
   }
 
   function renderVerticals() {
     const grid = document.getElementById("verticals-grid");
     const countLabel = document.getElementById("verticals-count");
+    const clearBtn = document.getElementById("verticals-clear-filter");
     const totalCount = DATA.verticals.length;
     if (!grid) return;
 
@@ -395,147 +516,197 @@
       return matchCat && matchQuery;
     });
 
-    if (countLabel) {
-      countLabel.textContent = `Mostrando ${filtered.length} de ${totalCount} servicios (organizados de 4 en 4 por fila)`;
+    const isFiltered = state.activeVerticalCategory !== "all" || q.length > 0;
+    if (clearBtn) {
+      clearBtn.classList.toggle("hidden", !isFiltered);
     }
 
+    if (countLabel) {
+      countLabel.textContent = `Mostrando ${filtered.length} de ${totalCount} servicios disponibles`;
+    }
+
+    grid.textContent = "";
+
     if (filtered.length === 0) {
-      grid.innerHTML = `
-        <div class="text-center py-10 bento-tech-card p-6 sm:p-8">
-          <p class="text-lg sm:text-xl font-display font-bold text-white mb-2">No encontramos servicios con ese término</p>
-          <p class="text-sm sm:text-base text-slate-200 mb-5">Prueba buscando "Web", "IA", "Cloud", "Logística", "Apps" o "E-commerce".</p>
-          <button id="reset-verticals-btn" class="px-6 py-2.5 rounded-full bg-amber-300 text-slate-950 text-sm font-extrabold border-2 border-slate-950 cursor-pointer">Ver los 17 servicios</button>
-        </div>
-      `;
-      document.getElementById("reset-verticals-btn")?.addEventListener("click", () => {
-        state.activeVerticalCategory = "all";
-        state.verticalSearch = "";
-        const searchInput = document.getElementById("vertical-search-input");
-        if (searchInput) searchInput.value = "";
-        updateVerticalFilterButtons();
-        renderVerticals();
+      const resetBtn = el("button", {
+        type: "button",
+        id: "reset-verticals-btn",
+        className: "min-h-[44px] px-6 py-2.5 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-950 text-base font-extrabold border-2 border-slate-950 cursor-pointer",
+        textContent: "Ver los 17 servicios"
       });
+      resetBtn.addEventListener("click", resetCatalogFilters);
+
+      const emptyBox = el("div", {
+        className: "col-span-full text-center py-10 bento-tech-card hud-inventory-card p-6 sm:p-8"
+      }, [
+        el("p", {
+          className: "text-xl font-display font-bold text-white mb-2",
+          textContent: "No encontramos servicios con ese término"
+        }),
+        el("p", {
+          className: "text-base text-slate-200 mb-5",
+          textContent: 'Prueba buscando "Web", "IA", "Cloud", "Logística", "Apps" o "Tienda".'
+        }),
+        resetBtn
+      ]);
+      grid.appendChild(emptyBox);
       return;
     }
 
-    // Agrupar estrictamente de 4 en 4 servicios por fila horizontal
-    const rowsOfFour = chunkArray(filtered, 4);
+    const fragment = document.createDocumentFragment();
 
-    grid.innerHTML = rowsOfFour.map((rowItems, rowIndex) => {
-      const firstNum = String(rowItems[0].num).padStart(2, "0");
-      const lastNum = String(rowItems[rowItems.length - 1].num).padStart(2, "0");
+    filtered.forEach((v) => {
+      const meta = getCategoryMeta(v.category);
+      const numStr = String(v.num).padStart(2, "0");
 
-      const cardsHtml = rowItems.map((v) => {
-        const meta = getCategoryMeta(v.category);
-        const numStr = String(v.num).padStart(2, "0");
-        return `
-          <article class="bento-tech-card snap-start shrink-0 w-[252px] sm:w-[275px] lg:w-auto p-4 sm:p-5 flex flex-col justify-between group">
-            <div>
-              <div class="flex items-center justify-between gap-1.5 mb-3">
-                <span class="font-mono-code text-[11px] font-bold px-2.5 py-0.5 rounded-lg bg-white/10 text-white border border-white/15">
-                  #${numStr}
-                </span>
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${meta.badgeClass}">
-                  ${meta.label}
-                </span>
-              </div>
+      const headerRow = el("div", { className: "catalog-card-header flex items-center justify-between gap-1.5 mb-2.5" }, [
+        el("span", {
+          className: "font-mono-code text-xs font-bold px-2 py-0.5 rounded-lg bg-white/10 text-white border border-white/20 shrink-0",
+          textContent: `#${numStr}`
+        }),
+        el("span", {
+          className: `catalog-card-badge text-xs font-extrabold px-2.5 py-0.5 rounded-full border truncate ${meta.badgeClass}`,
+          textContent: meta.label
+        })
+      ]);
 
-              <div class="flex items-start gap-2.5 mb-2.5">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:border-cyan-300 transition">
-                  <i data-lucide="${v.icon}" class="w-5 h-5 ${meta.accentText}"></i>
-                </div>
-                <h3 class="font-display font-bold text-base sm:text-lg text-white leading-snug group-hover:text-cyan-200 transition">
-                  ${v.name}
-                </h3>
-              </div>
+      const iconBox = el("div", {
+        className: "catalog-card-icon w-10 h-10 rounded-xl bg-white/10 border border-white/25 flex items-center justify-center shrink-0"
+      }, [
+        el("i", {
+          "data-lucide": v.icon,
+          className: `w-4 h-4 sm:w-5 sm:h-5 ${meta.accentText}`
+        })
+      ]);
 
-              <p data-toggle-desc class="text-xs sm:text-[13.5px] text-slate-200 leading-relaxed line-clamp-3 lg:line-clamp-4 mb-4 cursor-pointer" title="Toca para expandir">
-                ${v.desc}
-              </p>
-            </div>
+      const titleRow = el("div", { className: "flex items-start gap-2 sm:gap-3 mb-2 sm:mb-3 min-w-0" }, [
+        iconBox,
+        el("h3", {
+          className: "catalog-card-title font-display font-bold text-white group-hover:text-cyan-200 transition-colors min-w-0",
+          textContent: v.name
+        })
+      ]);
 
-            <div class="pt-3 border-t border-white/15 flex items-center justify-between gap-2">
-              <div>
-                <span class="block text-[10px] uppercase tracking-wider text-slate-300 font-semibold">Por Hora</span>
-                <span class="font-tech font-extrabold text-lg sm:text-xl text-white">${formatMXN(v.price)} <small class="text-[11px] font-semibold text-slate-300">MXN</small></span>
-              </div>
-              <button
-                type="button"
-                data-vert-id="vert-${v.num}"
-                data-vert-name="Servicio #${numStr}: ${v.name} (5h base)"
-                data-vert-price="${v.price * 5}"
-                class="px-3.5 py-2 rounded-full bg-white text-slate-950 hover:bg-amber-300 text-xs font-extrabold border-2 border-slate-950 shadow transition cursor-pointer shrink-0"
-              >
-                + Cotizar 5h
-              </button>
-            </div>
-          </article>
-        `;
-      }).join("");
+      const descEl = el("p", {
+        className: "catalog-card-desc text-sm sm:text-base text-slate-100 leading-relaxed mb-3 sm:mb-4",
+        textContent: v.desc
+      });
 
-      return `
-        <div class="space-y-2">
-          <!-- Indicador compacto de fila en móvil para guiar el deslizamiento lateral -->
-          <div class="flex lg:hidden items-center justify-between px-1 text-[11px] font-mono-code text-cyan-200/90">
-            <span class="font-bold">Bloque ${rowIndex + 1} (#${firstNum}–#${lastNum})</span>
-            ${rowItems.length > 1 ? `<span class="text-amber-300">Desliza → (${rowItems.length} servicios)</span>` : ""}
-          </div>
-          <!-- Fila Horizontal: deslizable en móvil, 4 columnas exactas en escritorio -->
-          <div class="flex lg:grid lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 lg:pb-0 -mx-1 px-1">
-            ${cardsHtml}
-          </div>
-        </div>
-      `;
-    }).join("");
+      const priceWrap = el("div", { className: "min-w-0" }, [
+        el("span", {
+          className: "block text-[11px] sm:text-xs uppercase tracking-wider text-slate-300 font-semibold",
+          textContent: "Por Hora"
+        }),
+        el("span", { className: "catalog-card-price font-tech font-extrabold text-lg sm:text-xl text-white" }, [
+          `${formatMXN(v.price)} `,
+          el("small", { className: "text-xs font-semibold text-slate-300", textContent: "MXN" })
+        ])
+      ]);
+
+      const addBtn = el("button", {
+        type: "button",
+        "data-vert-id": `vert-${v.num}`,
+        "data-vert-name": `Servicio #${numStr}: ${v.name} (5h base)`,
+        "data-vert-price": String(v.price * 5),
+        className: "catalog-card-btn px-3.5 py-2 rounded-full bg-white text-slate-950 hover:bg-amber-300 text-sm font-extrabold border-2 border-slate-950 transition-colors cursor-pointer shrink-0 flex items-center justify-center",
+        textContent: "+ Cotizar 5h"
+      });
+
+      addBtn.addEventListener("click", () => {
+        addToCart({
+          id: `vert-${v.num}`,
+          title: `Servicio #${numStr}: ${v.name} (5h base)`,
+          price: v.price * 5,
+          qty: 1
+        });
+        addBtn.textContent = "✓ Agregado";
+        setTimeout(() => {
+          addBtn.textContent = "+ Cotizar 5h";
+        }, 1100);
+      });
+
+      const footerRow = el("div", {
+        className: "catalog-card-footer pt-3 border-t border-white/15"
+      }, [priceWrap, addBtn]);
+
+      const card = el("article", {
+        className: "bento-tech-card hud-inventory-card catalog-card flex flex-col justify-between group"
+      }, [
+        el("div", { className: "min-w-0" }, [headerRow, titleRow, descEl]),
+        footerRow
+      ]);
+
+      fragment.appendChild(card);
+    });
+
+    grid.appendChild(fragment);
 
     if (typeof window.lucide !== "undefined") {
       window.lucide.createIcons();
     }
-
-    // Permitir expandir descripción en móvil al tocar el párrafo
-    grid.querySelectorAll("[data-toggle-desc]").forEach((p) => {
-      p.addEventListener("click", () => {
-        p.classList.toggle("line-clamp-3");
-      });
-    });
-
-    grid.querySelectorAll("[data-vert-id]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        addToCart({
-          id: btn.getAttribute("data-vert-id"),
-          title: btn.getAttribute("data-vert-name"),
-          price: Number(btn.getAttribute("data-vert-price")),
-          qty: 1
-        });
-        const prev = btn.textContent;
-        btn.textContent = "✓ Agregado";
-        setTimeout(() => { btn.textContent = prev; }, 1000);
-      });
-    });
   }
 
   function updateVerticalFilterButtons() {
     document.querySelectorAll("[data-vert-filter]").forEach((b) => {
       const active = b.getAttribute("data-vert-filter") === state.activeVerticalCategory;
       b.className = active
-        ? "shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer"
-        : "shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer";
+        ? "shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer"
+        : "shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer";
     });
   }
 
   function initVerticalFilters() {
     document.querySelectorAll("[data-vert-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.activeVerticalCategory = btn.getAttribute("data-vert-filter");
+        state.activeVerticalCategory = btn.getAttribute("data-vert-filter") || "all";
         updateVerticalFilterButtons();
         renderVerticals();
       });
     });
 
+    document.getElementById("verticals-clear-filter")?.addEventListener("click", resetCatalogFilters);
+
     const searchInput = document.getElementById("vertical-search-input");
     searchInput?.addEventListener("input", (e) => {
       state.verticalSearch = e.target.value;
       renderVerticals();
+    });
+  }
+
+  function initMissionSelector() {
+    const filterButtons = document.querySelectorAll("[data-mission-filter]");
+    const targetButtons = document.querySelectorAll("[data-mission-target]");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const category = btn.getAttribute("data-mission-filter") || "all";
+        state.activeVerticalCategory = category;
+        state.verticalSearch = "";
+        const searchInput = document.getElementById("vertical-search-input");
+        if (searchInput) searchInput.value = "";
+
+        filterButtons.forEach((m) => m.classList.toggle("is-active", m === btn));
+        targetButtons.forEach((m) => m.classList.remove("is-active"));
+
+        updateVerticalFilterButtons();
+        renderVerticals();
+
+        const catalogSection = document.getElementById("verticales");
+        const catalogGrid = document.getElementById("verticals-grid");
+        scrollToElement(catalogSection);
+        flashElement(catalogGrid);
+      });
+    });
+
+    targetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selector = btn.getAttribute("data-mission-target");
+        const target = selector ? document.querySelector(selector) : null;
+        filterButtons.forEach((m) => m.classList.remove("is-active"));
+        targetButtons.forEach((m) => m.classList.toggle("is-active", m === btn));
+        scrollToElement(target);
+        flashElement(target);
+      });
     });
   }
 
@@ -562,7 +733,7 @@
       if (msgField) {
         msgField.value = "Hola equipo Perspective SCT, me interesa cotizar un plan de mantenimiento mensual personalizado para otro servicio o plataforma digital (especificar app, tienda en línea, software interno, automatización o servidor): ";
       }
-      document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+      scrollToElement(document.getElementById("contacto"));
       setTimeout(() => msgField?.focus(), 550);
     });
   }
@@ -576,7 +747,21 @@
     return { name: "Horas Sueltas (<5h)", short: "0% OFF", discount: 0, anticipation: "100% anticipo", mood: "💡 Elige 5+ horas para activar descuento Starter (5% OFF)" };
   }
 
+  let calcEls = null;
+  let calcRaf = null;
+  const calcPrevText = Object.create(null);
+
+  function setCalcText(key, txt) {
+    const node = calcEls && calcEls[key];
+    if (!node || calcPrevText[key] === txt) return;
+    calcPrevText[key] = txt;
+    node.textContent = txt;
+  }
+
   function updateCalculatorUI() {
+    calcRaf = null;
+    if (!calcEls) return;
+
     const { devHours, designHours, stratHours, retWebPromo, retTech, retEco } = state.calc;
     const totalHours = devHours + designHours + stratHours;
 
@@ -597,47 +782,44 @@
     const grandTotal = netHoursTotal + monthlyRetainers;
     const estimatedSavings30 = Math.round((rawHoursSubtotal / 0.7) * 0.3);
 
-    const setTxt = (id, txt) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = txt;
-    };
+    setCalcText("valDevHours", `${devHours} h`);
+    setCalcText("valDesignHours", `${designHours} h`);
+    setCalcText("valStratHours", `${stratHours} h`);
+    setCalcText("valDevMxn", formatMXN(devSubtotal));
+    setCalcText("valDesignMxn", formatMXN(designSubtotal));
+    setCalcText("valStratMxn", formatMXN(stratSubtotal));
 
-    // Etiquetas en cada slider
-    setTxt("val-dev-hours", `${devHours} h`);
-    setTxt("val-design-hours", `${designHours} h`);
-    setTxt("val-strat-hours", `${stratHours} h`);
-    setTxt("val-dev-mxn", formatMXN(devSubtotal));
-    setTxt("val-design-mxn", formatMXN(designSubtotal));
-    setTxt("val-strat-mxn", formatMXN(stratSubtotal));
+    if (calcEls.sDev && Number(calcEls.sDev.value) !== devHours) calcEls.sDev.value = devHours;
+    if (calcEls.sDes && Number(calcEls.sDes.value) !== designHours) calcEls.sDes.value = designHours;
+    if (calcEls.sStr && Number(calcEls.sStr.value) !== stratHours) calcEls.sStr.value = stratHours;
 
-    // Sincronizar valor de los inputs range cuando se usan botones +/- móviles
-    const sDev = document.getElementById("slider-dev");
-    const sDes = document.getElementById("slider-design");
-    const sStr = document.getElementById("slider-strat");
-    if (sDev && Number(sDev.value) !== devHours) sDev.value = devHours;
-    if (sDes && Number(sDes.value) !== designHours) sDes.value = designHours;
-    if (sStr && Number(sStr.value) !== stratHours) sStr.value = stratHours;
+    setCalcText("calcTotalHours", `${totalHours} hrs`);
+    setCalcText("calcTierBadge", tier.name);
+    setCalcText("calcSubtotal", formatMXN(rawHoursSubtotal));
+    setCalcText("calcDiscount", `-${formatMXN(discountAmount)} (${Math.round(tier.discount * 100)}%)`);
+    setCalcText("calcRetainersSum", `${formatMXN(monthlyRetainers)} / mes`);
+    setCalcText("calcFinalPrice", formatMXN(grandTotal));
+    setCalcText("calcAnticipationNote", tier.anticipation);
+    setCalcText("calcHiddenSavings", formatMXN(estimatedSavings30));
+    setCalcText("calcMascotMood", tier.mood);
 
-    // Panel Resumen Principal (PC + Móvil inferior)
-    setTxt("calc-total-hours", `${totalHours} hrs`);
-    setTxt("calc-tier-badge", tier.name);
-    setTxt("calc-subtotal", formatMXN(rawHoursSubtotal));
-    setTxt("calc-discount", `-${formatMXN(discountAmount)} (${Math.round(tier.discount * 100)}%)`);
-    setTxt("calc-retainers-sum", `${formatMXN(monthlyRetainers)} / mes`);
-    setTxt("calc-final-price", formatMXN(grandTotal));
-    setTxt("calc-anticipation-note", tier.anticipation);
-    setTxt("calc-hidden-savings", formatMXN(estimatedSavings30));
-    setTxt("calc-mascot-mood", tier.mood);
+    setCalcText("mobileCalcHours", `${totalHours} hrs`);
+    setCalcText("mobileCalcTier", tier.short);
+    setCalcText("mobileCalcPrice", formatMXN(grandTotal));
 
-    // Marcador Flotante en Vivo Exclusivo Móvil (para ver el precio mientras ajustas sliders)
-    setTxt("mobile-calc-hours", `${totalHours} hrs`);
-    setTxt("mobile-calc-tier", tier.short);
-    setTxt("mobile-calc-price", formatMXN(grandTotal));
-
-    const capBar = document.getElementById("calc-cap-bar");
     const capPct = Math.min(100, Math.round((totalHours / DATA.brand.monthlyCapHours) * 100));
-    if (capBar) capBar.style.width = `${capPct}%`;
-    setTxt("calc-cap-label", `${totalHours} / 120 hrs (${capPct}%)`);
+    const capWidth = `${capPct}%`;
+    if (calcEls.capBar && calcPrevText.capWidth !== capWidth) {
+      calcPrevText.capWidth = capWidth;
+      calcEls.capBar.style.width = capWidth;
+    }
+    setCalcText("calcCapLabel", `${totalHours} / 120 hrs (${capPct}%)`);
+  }
+
+  function scheduleCalculatorUI() {
+    if (!calcRaf) {
+      calcRaf = requestAnimationFrame(updateCalculatorUI);
+    }
   }
 
   function addCurrentCalculatorToCart() {
@@ -668,16 +850,42 @@
   }
 
   function initCalculator() {
-    const bindSlider = (id, key) => {
-      document.getElementById(id)?.addEventListener("input", (e) => {
+    calcEls = {
+      valDevHours: document.getElementById("val-dev-hours"),
+      valDesignHours: document.getElementById("val-design-hours"),
+      valStratHours: document.getElementById("val-strat-hours"),
+      valDevMxn: document.getElementById("val-dev-mxn"),
+      valDesignMxn: document.getElementById("val-design-mxn"),
+      valStratMxn: document.getElementById("val-strat-mxn"),
+      sDev: document.getElementById("slider-dev"),
+      sDes: document.getElementById("slider-design"),
+      sStr: document.getElementById("slider-strat"),
+      calcTotalHours: document.getElementById("calc-total-hours"),
+      calcTierBadge: document.getElementById("calc-tier-badge"),
+      calcSubtotal: document.getElementById("calc-subtotal"),
+      calcDiscount: document.getElementById("calc-discount"),
+      calcRetainersSum: document.getElementById("calc-retainers-sum"),
+      calcFinalPrice: document.getElementById("calc-final-price"),
+      calcAnticipationNote: document.getElementById("calc-anticipation-note"),
+      calcHiddenSavings: document.getElementById("calc-hidden-savings"),
+      calcMascotMood: document.getElementById("calc-mascot-mood"),
+      mobileCalcHours: document.getElementById("mobile-calc-hours"),
+      mobileCalcTier: document.getElementById("mobile-calc-tier"),
+      mobileCalcPrice: document.getElementById("mobile-calc-price"),
+      capBar: document.getElementById("calc-cap-bar"),
+      calcCapLabel: document.getElementById("calc-cap-label")
+    };
+
+    const bindSlider = (sliderEl, key) => {
+      sliderEl?.addEventListener("input", (e) => {
         state.calc[key] = Number(e.target.value);
-        updateCalculatorUI();
+        scheduleCalculatorUI();
       });
     };
 
-    bindSlider("slider-dev", "devHours");
-    bindSlider("slider-design", "designHours");
-    bindSlider("slider-strat", "stratHours");
+    bindSlider(calcEls.sDev, "devHours");
+    bindSlider(calcEls.sDes, "designHours");
+    bindSlider(calcEls.sStr, "stratHours");
 
     // Botones táctiles +/-5h para facilitar ajuste fino en pantallas móviles
     document.querySelectorAll("[data-step-target]").forEach((btn) => {
@@ -686,14 +894,14 @@
         const delta = Number(btn.getAttribute("data-step-delta")) || 0;
         const max = Number(btn.getAttribute("data-step-max")) || 80;
         state.calc[key] = Math.min(max, Math.max(0, (state.calc[key] || 0) + delta));
-        updateCalculatorUI();
+        scheduleCalculatorUI();
       });
     });
 
     const bindCheck = (id, key) => {
       document.getElementById(id)?.addEventListener("change", (e) => {
         state.calc[key] = e.target.checked;
-        updateCalculatorUI();
+        scheduleCalculatorUI();
       });
     };
 
@@ -770,62 +978,95 @@
     if (totalEl) totalEl.textContent = `${formatMXN(totalAmount)} MXN`;
     if (!listEl) return;
 
+    listEl.textContent = "";
+
     if (state.cart.length === 0) {
-      listEl.innerHTML = `
-        <div class="text-center py-12 px-4">
-          <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-3xl">
-            🛸
-          </div>
-          <p class="font-display font-bold text-white text-lg mb-1">Tu Bolsa de Innovación está vacía</p>
-          <p class="text-sm text-slate-300 leading-relaxed">Agrega paquetes con descuento, la promo de Mantenimiento Web ($2,000/mes) o servicios por hora para armar tu cotización.</p>
-        </div>
-      `;
+      const emptyWrap = el("div", { className: "text-center py-10 px-4" }, [
+        el("div", {
+          className: "w-20 h-20 mx-auto mb-3 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-3xl",
+          textContent: "🛸"
+        }),
+        el("p", {
+          className: "font-display font-bold text-white text-lg mb-1",
+          textContent: "Tu Bolsa de Innovación está vacía"
+        }),
+        el("p", {
+          className: "text-base text-slate-300 leading-relaxed",
+          textContent: "Agrega paquetes con descuento, la promo de Mantenimiento Web ($2,000/mes) o servicios por hora para armar tu cotización."
+        })
+      ]);
+      listEl.appendChild(emptyWrap);
       return;
     }
 
-    listEl.innerHTML = state.cart.map((item) => `
-      <div class="p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-3">
-        <div class="min-w-0 flex-1">
-          <p class="text-xs sm:text-sm font-bold text-white leading-snug">${item.title}</p>
-          <p class="text-xs text-cyan-300 font-mono-code font-bold mt-1">
-            ${item.customLabel ? item.customLabel : formatMXN(item.price * item.qty) + " MXN"}
-          </p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" data-cart-dec="${item.id}" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">-</button>
-          <span class="text-xs font-mono-code w-5 text-center text-white font-bold">${item.qty}</span>
-          <button type="button" data-cart-inc="${item.id}" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white text-sm font-bold cursor-pointer">+</button>
-          <button type="button" data-cart-del="${item.id}" class="w-7 h-7 rounded-full bg-rose-500/25 hover:bg-rose-500/45 text-rose-200 text-xs font-bold ml-1 cursor-pointer" title="Quitar">✕</button>
-        </div>
-      </div>
-    `).join("");
-
-    listEl.querySelectorAll("[data-cart-inc]").forEach((b) => {
-      b.addEventListener("click", () => {
-        const it = state.cart.find((x) => x.id === b.getAttribute("data-cart-inc"));
-        if (it) { it.qty++; saveCart(); renderCartUI(false); }
+    const fragment = document.createDocumentFragment();
+    state.cart.forEach((item) => {
+      const decBtn = el("button", {
+        type: "button",
+        "aria-label": `Quitar una unidad de ${item.title}`,
+        className: "min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white text-base font-bold cursor-pointer flex items-center justify-center",
+        textContent: "-"
       });
-    });
-    listEl.querySelectorAll("[data-cart-dec]").forEach((b) => {
-      b.addEventListener("click", () => {
-        const id = b.getAttribute("data-cart-dec");
-        const it = state.cart.find((x) => x.id === id);
+      decBtn.addEventListener("click", () => {
+        const it = state.cart.find((x) => x.id === item.id);
         if (it) {
           it.qty--;
-          if (it.qty <= 0) state.cart = state.cart.filter((x) => x.id !== id);
+          if (it.qty <= 0) state.cart = state.cart.filter((x) => x.id !== item.id);
           saveCart();
           renderCartUI(false);
         }
       });
-    });
-    listEl.querySelectorAll("[data-cart-del]").forEach((b) => {
-      b.addEventListener("click", () => {
-        const id = b.getAttribute("data-cart-del");
-        state.cart = state.cart.filter((x) => x.id !== id);
+
+      const incBtn = el("button", {
+        type: "button",
+        "aria-label": `Agregar una unidad de ${item.title}`,
+        className: "min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white text-base font-bold cursor-pointer flex items-center justify-center",
+        textContent: "+"
+      });
+      incBtn.addEventListener("click", () => {
+        const it = state.cart.find((x) => x.id === item.id);
+        if (it) {
+          it.qty++;
+          saveCart();
+          renderCartUI(false);
+        }
+      });
+
+      const delBtn = el("button", {
+        type: "button",
+        title: "Quitar",
+        "aria-label": `Eliminar ${item.title} de la bolsa`,
+        className: "min-w-[44px] min-h-[44px] rounded-full bg-rose-500/25 hover:bg-rose-500/45 text-rose-200 text-sm font-bold cursor-pointer flex items-center justify-center",
+        textContent: "✕"
+      });
+      delBtn.addEventListener("click", () => {
+        state.cart = state.cart.filter((x) => x.id !== item.id);
         saveCart();
         renderCartUI(false);
       });
+
+      const row = el("div", {
+        className: "p-3.5 sm:p-4 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between gap-2.5"
+      }, [
+        el("div", { className: "min-w-0 flex-1" }, [
+          el("p", { className: "text-sm sm:text-base font-bold text-white leading-snug", textContent: item.title }),
+          el("p", {
+            className: "text-sm text-cyan-300 font-mono-code font-bold mt-1",
+            textContent: item.customLabel ? item.customLabel : `${formatMXN(item.price * item.qty)} MXN`
+          })
+        ]),
+        el("div", { className: "flex items-center gap-1 shrink-0" }, [
+          decBtn,
+          el("span", { className: "text-sm font-mono-code w-6 text-center text-white font-bold", textContent: String(item.qty) }),
+          incBtn,
+          delBtn
+        ])
+      ]);
+
+      fragment.appendChild(row);
     });
+
+    listEl.appendChild(fragment);
   }
 
   function openCartDrawer() {
@@ -856,7 +1097,7 @@
         msgField.value = summary;
       }
       closeCartDrawer();
-      document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+      scrollToElement(document.getElementById("contacto"));
     });
 
     renderCartUI(false);
@@ -898,8 +1139,8 @@
     document.querySelectorAll("[data-policy-tab]").forEach((btn) => {
       const isAct = btn.getAttribute("data-policy-tab") === tabKey;
       btn.className = isAct
-        ? "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 cursor-pointer transition"
-        : "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer transition";
+        ? "shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 cursor-pointer transition"
+        : "shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-bold bg-white/10 text-slate-200 hover:bg-white/20 cursor-pointer transition";
     });
   }
 
@@ -985,41 +1226,58 @@
         ...DATA.packages.map((p) => ({ type: "Paquete", title: `${p.title} (${p.badge})`, sub: `${formatMXN(p.price)} MXN`, href: "#productos" })),
         ...DATA.retainers.map((r) => ({ type: "Plan Mensual", title: r.title, sub: r.customPriceLabel || `${formatMXN(r.price)}/mes`, href: "#productos" })),
         ...DATA.verticals.map((v) => ({ type: `Servicio #${v.num}`, title: v.name, sub: `${formatMXN(v.price)} MXN/h`, href: "#verticales" })),
-        { type: "Política", title: "Privacidad y Resguardo Técnico AES-256", sub: "Seguridad", policy: "privacidad" },
-        { type: "Política", title: "Condiciones de Alcance (SOW) y Pagos", sub: "Transparencia", policy: "alcance" },
+        { type: "Política", title: "Aviso de Privacidad y Resguardo Técnico AES-256", sub: "Seguridad", policy: "privacidad" },
+        { type: "Política", title: "Condiciones de Alcance y Pagos", sub: "Transparencia", policy: "alcance" },
         { type: "Política", title: "Entrega 100% de Código y Activos", sub: "Titularidad", policy: "propiedad" }
       ];
 
       const matches = pool.filter((item) => !q || item.title.toLowerCase().includes(q) || item.type.toLowerCase().includes(q)).slice(0, 8);
 
-      cmdResults.innerHTML = matches.map((m, idx) => `
-        <button
-          type="button"
-          data-cmd-idx="${idx}"
-          data-cmd-href="${m.href || ""}"
-          data-cmd-policy="${m.policy || ""}"
-          class="w-full text-left px-3.5 py-3 rounded-xl hover:bg-white/10 flex items-center justify-between gap-3 transition cursor-pointer"
-        >
-          <div class="min-w-0">
-            <span class="text-[10px] sm:text-xs font-mono-code uppercase px-2 py-0.5 rounded bg-violet-500/25 text-violet-200 mr-1.5 font-bold">${m.type}</span>
-            <span class="text-xs sm:text-sm font-bold text-white">${m.title}</span>
-          </div>
-          <span class="text-xs font-mono-code text-cyan-300 font-bold shrink-0">${m.sub}</span>
-        </button>
-      `).join("");
+      cmdResults.textContent = "";
+      if (matches.length === 0) {
+        cmdResults.appendChild(
+          el("p", {
+            className: "px-3.5 py-4 text-sm text-slate-300 text-center",
+            textContent: "No encontramos coincidencias. Prueba con Web, Software, Cloud o Privacidad."
+          })
+        );
+        return;
+      }
 
-      cmdResults.querySelectorAll("[data-cmd-idx]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const policyKey = btn.getAttribute("data-cmd-policy");
-          const href = btn.getAttribute("data-cmd-href");
+      const fragment = document.createDocumentFragment();
+      matches.forEach((m) => {
+        const resultBtn = el("button", {
+          type: "button",
+          className: "w-full min-h-[44px] text-left px-3.5 py-3 rounded-xl hover:bg-white/10 flex items-center justify-between gap-3 transition cursor-pointer"
+        }, [
+          el("div", { className: "min-w-0" }, [
+            el("span", {
+              className: "text-xs font-mono-code uppercase px-2 py-0.5 rounded bg-violet-500/25 text-violet-200 mr-2 font-bold",
+              textContent: m.type
+            }),
+            el("span", {
+              className: "text-sm font-bold text-white",
+              textContent: m.title
+            })
+          ]),
+          el("span", {
+            className: "text-xs sm:text-sm font-mono-code text-cyan-300 font-bold shrink-0",
+            textContent: m.sub
+          })
+        ]);
+
+        resultBtn.addEventListener("click", () => {
           closeCmd();
-          if (policyKey) {
-            openPolicyModal(policyKey);
-          } else if (href) {
-            document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+          if (m.policy) {
+            openPolicyModal(m.policy);
+          } else if (m.href) {
+            scrollToElement(document.querySelector(m.href));
           }
         });
+        fragment.appendChild(resultBtn);
       });
+
+      cmdResults.appendChild(fragment);
     }
 
     cmdInput?.addEventListener("input", (e) => renderCmdResults(e.target.value));
@@ -1041,7 +1299,7 @@
         const msgField = document.getElementById("contact-message");
         if (msgField) msgField.value = promptText;
         botPopover?.classList.add("hidden");
-        document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+        scrollToElement(document.getElementById("contacto"));
       });
     });
 
@@ -1050,23 +1308,45 @@
         const topic = bubble.getAttribute("data-speech-topic");
         const msgField = document.getElementById("contact-message");
         if (msgField) msgField.value = topic;
-        document.getElementById("contacto")?.scrollIntoView({ behavior: "smooth" });
+        scrollToElement(document.getElementById("contacto"));
         msgField?.focus();
       });
     });
   }
 
   // ==========================================================================
-  // 10. FORMULARIO EJECUTIVO DE CONTACTO & MENÚ MÓVIL
+  // 10. FORMULARIO EJECUTIVO DE CONTACTO (VALIDACIÓN + HONEYPOT) & MENÚ MÓVIL
   // ==========================================================================
+  function showContactFeedback(feedbackEl, isError, titleText, detailText) {
+    if (!feedbackEl) return;
+    feedbackEl.classList.remove("hidden");
+    feedbackEl.textContent = "";
+
+    const box = el("div", {
+      className: isError
+        ? "p-4 rounded-2xl bg-rose-500/20 border-2 border-rose-400/70 text-rose-100 text-base leading-relaxed"
+        : "p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/60 text-emerald-100 text-base leading-relaxed"
+    }, [
+      el("strong", { className: "text-white block mb-1", textContent: titleText }),
+      el("span", { textContent: detailText })
+    ]);
+
+    feedbackEl.appendChild(box);
+  }
+
   function initContactFormAndMobileNav() {
     const mobileBtn = document.getElementById("mobile-menu-btn");
     const mobilePanel = document.getElementById("mobile-menu-panel");
     mobileBtn?.addEventListener("click", () => {
-      mobilePanel?.classList.toggle("hidden");
+      if (!mobilePanel) return;
+      const isHidden = mobilePanel.classList.toggle("hidden");
+      mobileBtn.setAttribute("aria-expanded", String(!isHidden));
     });
-    mobilePanel?.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => mobilePanel.classList.add("hidden"));
+    mobilePanel?.querySelectorAll("a, button").forEach((item) => {
+      item.addEventListener("click", () => {
+        mobilePanel.classList.add("hidden");
+        mobileBtn?.setAttribute("aria-expanded", "false");
+      });
     });
 
     // Cerrar menú móvil al tocar fuera
@@ -1074,6 +1354,7 @@
       if (!mobilePanel || mobilePanel.classList.contains("hidden")) return;
       if (!mobilePanel.contains(e.target) && !mobileBtn?.contains(e.target)) {
         mobilePanel.classList.add("hidden");
+        mobileBtn?.setAttribute("aria-expanded", "false");
       }
     });
 
@@ -1084,12 +1365,64 @@
     if (form) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = document.getElementById("contact-name")?.value.trim() || "";
-        const company = document.getElementById("contact-company")?.value.trim() || "";
-        const email = document.getElementById("contact-email")?.value.trim() || "";
-        const vertical = document.getElementById("contact-vertical")?.value || "Diagnóstico Tecnológico";
-        const nda = document.getElementById("contact-nda")?.checked;
-        const msg = document.getElementById("contact-message")?.value.trim() || "";
+
+        const hpInput = document.getElementById("contact-website-hp");
+        if (hpInput && hpInput.value.trim().length > 0) {
+          showContactFeedback(
+            feedback,
+            false,
+            "✓ Solicitud recibida",
+            "Gracias por comunicarte con Perspective SCT."
+          );
+          return;
+        }
+
+        const nameInput = document.getElementById("contact-name");
+        const companyInput = document.getElementById("contact-company");
+        const emailInput = document.getElementById("contact-email");
+        const verticalInput = document.getElementById("contact-vertical");
+        const ndaInput = document.getElementById("contact-nda");
+        const msgInput = document.getElementById("contact-message");
+
+        [nameInput, emailInput, msgInput, ndaInput].forEach((field) => {
+          field?.removeAttribute("aria-invalid");
+        });
+
+        const name = nameInput?.value.trim() || "";
+        const company = companyInput?.value.trim() || "";
+        const email = emailInput?.value.trim() || "";
+        const vertical = verticalInput?.value || "Diagnóstico Tecnológico";
+        const nda = Boolean(ndaInput?.checked);
+        const msg = msgInput?.value.trim() || "";
+
+        if (name.length < 2) {
+          nameInput?.setAttribute("aria-invalid", "true");
+          showContactFeedback(feedback, true, "Falta tu nombre", "Por favor escribe tu nombre para poder atenderte.");
+          nameInput?.focus();
+          return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRegex.test(email)) {
+          emailInput?.setAttribute("aria-invalid", "true");
+          showContactFeedback(feedback, true, "Revisa tu correo", "Por favor escribe un correo electrónico válido (por ejemplo: nombre@correo.com).");
+          emailInput?.focus();
+          return;
+        }
+
+        if (msg.length < 10) {
+          msgInput?.setAttribute("aria-invalid", "true");
+          showContactFeedback(feedback, true, "Cuéntanos un poco más", "Por favor cuéntanos brevemente qué necesitas (mínimo 10 caracteres).");
+          msgInput?.focus();
+          return;
+        }
+
+        if (!nda) {
+          ndaInput?.setAttribute("aria-invalid", "true");
+          showContactFeedback(feedback, true, "Aviso de Privacidad", "Por favor marca la casilla para aceptar el Aviso de Privacidad antes de enviar.");
+          ndaInput?.focus();
+          return;
+        }
 
         const subject = encodeURIComponent(`[Perspective SCT] Solicitud: ${vertical} — ${company || name}`);
         const body = encodeURIComponent(
@@ -1098,21 +1431,19 @@
           `Nombre / Cargo: ${name}\n` +
           `Empresa / Proyecto: ${company || "Por definir"}\n` +
           `Correo de Contacto: ${email}\n` +
-          `Servicio de Interés: ${vertical}\n` +
-          `Acuerdo de Confidencialidad (NDA): ${nda ? "Solicitado" : "Estándar"}\n\n` +
-          `Detalles del Proyecto o Bolsa:\n${msg}\n`
+          `Servicio o Motivo: ${vertical}\n` +
+          `Confidencialidad y Aviso de Privacidad: Aceptado\n\n` +
+          `Detalles del Proyecto o Consulta:\n${msg}\n`
         );
 
         window.location.href = `mailto:${DATA.brand.email}?subject=${subject}&body=${body}`;
 
-        if (feedback) {
-          feedback.classList.remove("hidden");
-          feedback.innerHTML = `
-            <div class="p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400/50 text-emerald-100 text-sm leading-relaxed">
-              <strong class="text-white">✓ ¡Solicitud Lista para Enviar!</strong> Se abrió tu aplicación de correo hacia <span class="font-mono-code underline">${DATA.brand.email}</span>. Tiempo de respuesta garantizado: <strong>24–48h hábiles</strong> (Emergencias técnicas: 1–2h).
-            </div>
-          `;
-        }
+        showContactFeedback(
+          feedback,
+          false,
+          "✓ ¡Solicitud Lista para Enviar!",
+          `Se abrió tu aplicación de correo hacia ${DATA.brand.email}. Tiempo de respuesta garantizado: 24–48h hábiles (Emergencias técnicas: 1–2h).`
+        );
       });
     }
 
@@ -1134,6 +1465,7 @@
     initCarouselControls();
     renderVerticals();
     initVerticalFilters();
+    initMissionSelector();
     initPromoSectionEvents();
     initCalculator();
     initUVPComparator();
@@ -1143,6 +1475,7 @@
     initContactFormAndMobileNav();
     initPrismCanvas();
     initSmoothScrollAndGSAP();
+    initHudNavigation();
 
     if (typeof window.lucide !== "undefined") {
       window.lucide.createIcons();

@@ -49,6 +49,14 @@
 </head>
 <body class="text-slate-100 antialiased selection:bg-fuchsia-500/40">
 
+  <!-- Acceso rápido accesible por teclado -->
+  <a href="#verticales" class="sr-only focus:not-sr-only fixed top-2 left-2 z-[70] px-4 py-3 rounded-xl bg-amber-300 text-slate-950 font-extrabold shadow-xl">
+    Saltar directo al Catálogo
+  </a>
+
+  <!-- Barra superior HUD de progreso de lectura -->
+  <div id="hud-scroll-progress" aria-hidden="true"></div>
+
   <!-- Fondo Interactivo de Partículas y Refracción de Prisma -->
   <canvas id="prism-canvas" aria-hidden="true"></canvas>
 
@@ -56,114 +64,123 @@
        DOCK LATERAL IZQUIERDO FIJO (SOLO ESCRITORIO XL)
        ======================================================================== -->
   <aside aria-label="Accesos rápidos laterales" class="hidden xl:flex fixed left-0 top-1/2 -translate-y-1/2 z-40 flex-col gap-2.5">
-    <a href="mailto:perspectivesct.shop@gmail.com" title="Escribir a perspectivesct.shop@gmail.com" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-amber-400/60 flex items-center justify-center text-amber-300 hover:w-14 hover:bg-violet-700 hover:text-white transition-all shadow-lg">
+    <a href="mailto:perspectivesct.shop@gmail.com" title="Escribir a perspectivesct.shop@gmail.com" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-amber-400/60 flex items-center justify-center text-amber-300 hover:bg-violet-700 hover:text-white transition-colors shadow-lg">
       <i data-lucide="mail" class="w-5 h-5"></i>
     </a>
-    <a href="#promo-mantenimiento" title="Promo Mantenimiento Web $2,000/mes" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-fuchsia-400/60 flex items-center justify-center text-fuchsia-300 hover:w-14 hover:bg-fuchsia-600 hover:text-white transition-all shadow-lg">
+    <a href="#promo-mantenimiento" title="Promo Mantenimiento Web $2,000/mes" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-fuchsia-400/60 flex items-center justify-center text-fuchsia-300 hover:bg-fuchsia-600 hover:text-white transition-colors shadow-lg">
       <i data-lucide="sparkles" class="w-5 h-5"></i>
     </a>
-    <a href="#calculadora" title="Calculadora de Horas y Ahorro" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-cyan-400/60 flex items-center justify-center text-cyan-300 hover:w-14 hover:bg-cyan-600 hover:text-white transition-all shadow-lg">
+    <a href="#calculadora" title="Calculadora de Horas y Ahorro" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-cyan-400/60 flex items-center justify-center text-cyan-300 hover:bg-cyan-600 hover:text-white transition-colors shadow-lg">
       <i data-lucide="calculator" class="w-5 h-5"></i>
     </a>
-    <button type="button" data-open-policy="privacidad" title="Políticas de Servicio y Privacidad" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-emerald-400/60 flex items-center justify-center text-emerald-300 hover:w-14 hover:bg-emerald-600 hover:text-white transition-all shadow-lg cursor-pointer">
+    <button type="button" data-open-policy="privacidad" title="Aviso de Privacidad y Políticas de Servicio" aria-label="Abrir Aviso de Privacidad" class="w-12 h-12 rounded-r-2xl bg-slate-950/95 border-2 border-l-0 border-emerald-400/60 flex items-center justify-center text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors shadow-lg cursor-pointer">
       <i data-lucide="shield-check" class="w-5 h-5"></i>
     </button>
   </aside>
 
   <!-- ========================================================================
-       NAVBAR FLOTANTE EN CÁPSULAS (CUADRADO Y PROPORCIONADO EN MÓVIL Y PC)
+       NAVBAR FLOTANTE HUD (100% INTUITIVO EN MÓVIL Y PC)
        ======================================================================== -->
-  <header id="main-header" class="fixed top-0 inset-x-0 z-50 px-2.5 sm:px-6 lg:px-10 pt-2.5 sm:pt-4 pb-2 transition-all duration-300">
-    <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-1.5 sm:gap-3">
+  <header id="main-header" class="fixed top-0 inset-x-0 z-50 px-2 sm:px-5 lg:px-8 pt-2 sm:pt-3 pb-1.5 transition-colors duration-200">
+    <div class="max-w-7xl mx-auto w-full flex items-center justify-between gap-1.5 sm:gap-2">
 
-      <!-- Cápsula Izquierda: Navegación Principal (PC) -->
-      <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-1 px-3 py-2 rounded-full nav-pill-glass">
-        <a href="#inicio" class="nav-link-item px-3.5 py-1.5 text-sm">Home</a>
-        <a href="#productos" class="nav-link-item px-3.5 py-1.5 text-sm">Paquetes</a>
-        <a href="#promo-mantenimiento" class="nav-link-item px-3.5 py-1.5 text-sm">Promo Web</a>
-        <a href="#verticales" class="nav-link-item px-3.5 py-1.5 text-sm">Servicios</a>
-        <a href="#calculadora" class="nav-link-item px-3.5 py-1.5 text-sm">Cotizador</a>
-        <a href="#metodologia" class="nav-link-item px-3.5 py-1.5 text-sm">Proceso</a>
-      </nav>
-
-      <!-- Botón Menú Móvil (Compacto y perfectamente alineado sin recortes) -->
-      <button id="mobile-menu-btn" type="button" aria-label="Abrir menú" class="lg:hidden shrink-0 h-10 px-3 sm:px-4 rounded-full nav-pill-glass flex items-center justify-center gap-1.5 cursor-pointer">
-        <i data-lucide="menu" class="w-4 h-4 sm:w-5 sm:h-5 shrink-0"></i>
-        <span class="text-xs font-extrabold hidden min-[380px]:inline">Menú</span>
-      </button>
-
-      <!-- Emblema Central: Identidad Oficial Perspective SCT -->
-      <a href="#inicio" class="group min-w-0 flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full bg-slate-950/95 border-2 border-amber-400/65 shadow-xl hover:border-cyan-300 transition">
+      <!-- Emblema Oficial Perspective SCT (Siempre legible y sin truncado) -->
+      <a href="#inicio" class="group shrink-0 min-h-[44px] flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 rounded-full bg-slate-950 border-2 border-amber-400/65 shadow-md hover:border-cyan-300 transition-colors">
         <img
           src="assets/img/Icono%20Favicon.jpg"
           alt="Icono Prisma y Engranaje Perspective SCT"
-          class="w-8 h-8 sm:w-10 sm:h-10 rounded-full object-cover ring-2 ring-amber-400/70 shrink-0 group-hover:rotate-12 transition duration-500"
+          class="w-7 h-7 sm:w-9 sm:h-9 rounded-full object-cover ring-1 ring-amber-400/70 shrink-0"
         />
-        <div class="leading-none min-w-0 pr-0.5 sm:pr-1">
-          <span class="font-display font-bold text-sm sm:text-lg tracking-wide text-prism block truncate">
-            PERSPECTIVE
+        <div class="leading-tight whitespace-nowrap">
+          <span class="font-display font-bold text-xs sm:text-base tracking-wide text-prism block">
+            PERSPECTIVE SCT
           </span>
-          <span class="font-mono-code text-[8.5px] sm:text-[10px] tracking-[0.14em] sm:tracking-[0.2em] text-amber-200 font-bold block mt-0.5 truncate">
-            SCT • HUB TECH & ARTE
+          <span class="hidden sm:block font-mono-code text-[10px] tracking-[0.12em] text-amber-200 font-bold">
+            SOLUCIONES DIGITALES
           </span>
         </div>
       </a>
 
-      <!-- Cápsulas Derechas: Región, Buscador y Bolsa (Sin desbordes en móvil) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <a href="#contacto" title="Bajío México & Proyectos Remotos" class="hidden md:flex items-center gap-1.5 px-3.5 py-2 rounded-full nav-pill-glass text-xs font-extrabold">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>MX • Bajío</span>
+      <!-- Cápsula Central: Navegación Principal (PC) -->
+      <nav aria-label="Navegación principal" class="hidden lg:flex items-center gap-0.5 px-2 py-1 rounded-full nav-pill-glass">
+        <a href="#inicio" data-nav-link="inicio" class="nav-link-item active px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Inicio</a>
+        <a href="#verticales" data-nav-link="verticales" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Catálogo</a>
+        <a href="#productos" data-nav-link="productos" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Paquetes</a>
+        <a href="#promo-mantenimiento" data-nav-link="promo-mantenimiento" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Promo</a>
+        <a href="#calculadora" data-nav-link="calculadora" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Cotizador</a>
+        <a href="#metodologia" data-nav-link="metodologia" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Proceso</a>
+        <a href="#contacto" data-nav-link="contacto" class="nav-link-item px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm whitespace-nowrap">Contacto</a>
+      </nav>
+
+      <!-- Cápsulas Derechas: CTA Fijo "Ver Catálogo", Buscador, Bolsa y Menú Móvil -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <a href="#verticales" data-go-catalog class="hud-catalog-cta min-h-[44px] px-2.5 sm:px-4 rounded-full flex items-center justify-center gap-1.5 text-xs sm:text-sm whitespace-nowrap shrink-0">
+          <i data-lucide="layout-grid" class="hidden sm:inline-block w-4 h-4 shrink-0"></i>
+          <span>Ver Catálogo</span>
         </a>
 
-        <button type="button" data-open-cmd aria-label="Buscar servicios" title="Buscar servicios o paquetes (Ctrl+K)" class="w-10 h-10 sm:w-auto sm:px-3.5 sm:py-2 rounded-full nav-pill-glass flex items-center justify-center gap-1.5 cursor-pointer shrink-0">
-          <i data-lucide="search" class="w-4 h-4"></i>
-          <span class="hidden xl:inline text-xs font-mono-code font-bold">Ctrl+K</span>
+        <button type="button" data-open-cmd aria-label="Buscar servicios" title="Buscar servicios o paquetes (Ctrl+K)" class="hidden md:flex min-h-[44px] min-w-[44px] px-2.5 rounded-full nav-pill-glass items-center justify-center gap-1.5 cursor-pointer shrink-0">
+          <i data-lucide="search" class="w-4 h-4 text-cyan-300"></i>
+          <span class="hidden xl:inline text-xs font-mono-code font-bold text-slate-200">Buscar</span>
         </button>
 
-        <button type="button" data-open-cart aria-label="Abrir Bolsa de Cotización" class="relative h-10 px-2.5 sm:px-4 rounded-full nav-pill-glass flex items-center justify-center gap-1.5 sm:gap-2 font-extrabold text-xs sm:text-sm cursor-pointer shrink-0">
-          <i data-lucide="briefcase-business" class="nav-cart-icon w-4 h-4 text-violet-700 shrink-0"></i>
-          <span class="hidden sm:inline">Mi Bolsa</span>
-          <span class="cart-count-badge w-5 h-5 rounded-full bg-slate-950 text-cyan-300 font-mono-code text-[11px] font-bold flex items-center justify-center shadow">
+        <button type="button" data-open-cart aria-label="Abrir Bolsa de Cotización" class="relative min-h-[44px] min-w-[44px] px-2 sm:px-3.5 rounded-full nav-pill-glass flex items-center justify-center gap-1.5 font-extrabold text-xs sm:text-sm cursor-pointer shrink-0">
+          <i data-lucide="briefcase-business" class="nav-cart-icon w-4 h-4 shrink-0"></i>
+          <span class="hidden sm:inline">Bolsa</span>
+          <span class="cart-count-badge w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-amber-300 text-slate-950 font-mono-code text-[11px] sm:text-xs font-extrabold flex items-center justify-center">
             0
           </span>
+        </button>
+
+        <button id="mobile-menu-btn" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="mobile-menu-panel" class="lg:hidden shrink-0 min-h-[44px] min-w-[44px] px-2.5 rounded-full nav-pill-glass flex items-center justify-center gap-1.5 cursor-pointer">
+          <i data-lucide="menu" class="w-5 h-5 shrink-0"></i>
+          <span class="text-xs font-extrabold hidden sm:inline">Menú</span>
         </button>
       </div>
     </div>
 
-    <!-- Panel Desplegable Móvil (Encuadrado con márgenes seguros y diseño atractivo) -->
-    <div id="mobile-menu-panel" class="hidden lg:hidden mt-2.5 w-full max-w-md mx-auto rounded-3xl bg-slate-950/98 backdrop-blur-xl border-2 border-amber-400/60 p-4 shadow-2xl max-h-[82vh] overflow-y-auto">
+    <!-- Panel Desplegable Móvil (Botones amplios >= 44px y sin blur costoso) -->
+    <div id="mobile-menu-panel" class="hidden lg:hidden mt-2 w-full max-w-md mx-auto rounded-3xl bg-slate-950/98 border-2 border-amber-400/60 p-4 shadow-2xl max-h-[82vh] overflow-y-auto">
+      <a href="#verticales" data-go-catalog class="hud-catalog-cta min-h-[48px] w-full px-4 py-3 rounded-2xl flex items-center justify-center gap-2 text-base font-extrabold mb-3">
+        <i data-lucide="layout-grid" class="w-5 h-5 shrink-0"></i>
+        <span>Ver Catálogo Completo (17 Servicios)</span>
+      </a>
+
       <div class="grid grid-cols-2 gap-2 mb-3">
-        <a href="#promo-mantenimiento" class="p-3 rounded-2xl bg-amber-400/15 border border-amber-300/45 text-center">
-          <span class="block text-xs font-extrabold text-amber-300">🔥 Promo Web</span>
-          <span class="block text-[11px] text-slate-200 mt-0.5">$2,000 / mes</span>
+        <a href="#promo-mantenimiento" class="min-h-[48px] p-3 rounded-2xl bg-amber-400/15 border border-amber-300/45 text-center flex flex-col justify-center">
+          <span class="block text-sm font-extrabold text-amber-300">Promo Web</span>
+          <span class="block text-xs text-slate-200 mt-0.5">$2,000 / mes</span>
         </a>
-        <a href="#calculadora" class="p-3 rounded-2xl bg-cyan-400/15 border border-cyan-300/45 text-center">
-          <span class="block text-xs font-extrabold text-cyan-300">⚡ Cotizador</span>
-          <span class="block text-[11px] text-slate-200 mt-0.5">Arma tu Bolsa</span>
+        <a href="#calculadora" class="min-h-[48px] p-3 rounded-2xl bg-cyan-400/15 border border-cyan-300/45 text-center flex flex-col justify-center">
+          <span class="block text-sm font-extrabold text-cyan-300">Cotizador</span>
+          <span class="block text-xs text-slate-200 mt-0.5">Arma tu Bolsa</span>
         </a>
       </div>
 
       <div class="space-y-1">
-        <a href="#inicio" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-sm text-white">
-          <span>Home • Fábrica Digital</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        <a href="#inicio" class="min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-base text-white">
+          <span>Inicio</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
         </a>
-        <a href="#productos" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-sm text-cyan-200">
+        <a href="#productos" class="min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-base text-cyan-200">
           <span>Paquetes y Planes Mensuales</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
         </a>
-        <a href="#verticales" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-sm text-white">
+        <a href="#verticales" class="min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-base text-white">
           <span>Catálogo de 17 Servicios</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
         </a>
-        <a href="#metodologia" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-sm text-white">
-          <span>Proceso, SLAs y Equipo</span>
-          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
+        <a href="#metodologia" class="min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-base text-white">
+          <span>Cómo Trabajamos y Equipo</span>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
         </a>
+        <button type="button" data-open-cmd class="w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 font-bold text-base text-amber-200 cursor-pointer text-left">
+          <span>Buscar servicio rápido</span>
+          <i data-lucide="search" class="w-4 h-4 text-amber-300"></i>
+        </button>
       </div>
 
-      <a href="#contacto" class="toon-btn-primary block w-full py-3 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-sm text-center mt-3">
+      <a href="#contacto" class="toon-btn-primary min-h-[48px] flex items-center justify-center w-full py-3 rounded-2xl bg-amber-300 text-slate-950 font-extrabold text-base text-center mt-3">
         Solicitar Diagnóstico Gratis ($0 MXN)
       </a>
     </div>
@@ -241,12 +258,12 @@
           <!-- Columna Central Monumental: Proporcionada para Móvil y Escritorio -->
           <div class="lg:col-span-6 text-center flex flex-col items-center">
 
-            <p class="font-tech uppercase tracking-[0.18em] sm:tracking-[0.22em] text-[11px] sm:text-sm text-cyan-300 font-extrabold mb-1.5 sm:mb-2">
-              WELCOME TO THE PRISM TECH FACTORY
+            <p class="font-tech uppercase tracking-[0.14em] sm:tracking-[0.2em] text-xs sm:text-sm text-cyan-300 font-extrabold mb-1.5 sm:mb-2">
+              SOLUCIONES TECNOLÓGICAS PASO A PASO • PRECIOS CLAROS EN MXN
             </p>
 
             <!-- Logo Principal Oficial Integrado -->
-            <div class="relative w-full max-w-[290px] sm:max-w-[490px] mx-auto my-1 group">
+            <div class="relative w-full max-w-[270px] sm:max-w-[460px] mx-auto my-1 group">
               <div class="absolute inset-4 sm:inset-6 bg-gradient-to-r from-amber-500/20 via-fuchsia-500/25 to-cyan-400/20 blur-2xl rounded-full"></div>
               <img
                 src="assets/img/LOGO%20Super%20GOD.jpg"
@@ -256,54 +273,55 @@
             </div>
 
             <!-- TÍTULO PRINCIPAL SUPERIOR: Convergencia de Arte e Ingeniería -->
-            <h1 class="font-display font-bold text-[27px] sm:text-5xl lg:text-[52px] leading-[1.15] sm:leading-[1.12] tracking-normal text-white mt-2 sm:mt-3">
+            <h1 class="font-display font-bold text-[28px] sm:text-5xl lg:text-[50px] leading-[1.15] sm:leading-[1.12] tracking-normal text-white mt-2 sm:mt-3">
               Donde el <span class="text-prism">Arte y la Ingeniería</span> impulsan la evolución digital de tu empresa.
             </h1>
 
-            <p class="text-slate-100 text-sm sm:text-lg max-w-2xl mx-auto mt-3 sm:mt-4 leading-relaxed font-medium px-1">
-              Creamos <strong class="text-cyan-300">software a la medida, páginas web, automatizaciones e infraestructura cloud</strong>, sumando recomendaciones prácticas para optimizar tu logística y reducir costos operativos.
+            <p class="text-slate-100 text-base sm:text-lg max-w-2xl mx-auto mt-3 sm:mt-4 leading-relaxed font-medium px-1">
+              Creamos <strong class="text-cyan-300">páginas web, tiendas en línea, programas a la medida y automatizaciones en la nube</strong>, con recomendaciones prácticas para mejorar tu operación diaria y ahorrar costos.
             </p>
 
-            <!-- Mini-Píldoras de Estado de Fábrica en Móvil -->
+            <!-- Mini-Píldoras de Estado en Móvil -->
             <div class="flex lg:hidden flex-wrap items-center justify-center gap-2 mt-4">
-              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-cyan-400/40 text-[11px] font-mono-code font-bold text-cyan-200">● 95%+ Uptime</span>
-              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-amber-400/40 text-[11px] font-mono-code font-bold text-amber-200">⚡ Respuesta 1–2h</span>
-              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-emerald-400/40 text-[11px] font-mono-code font-bold text-emerald-200">🔒 AES-256 + NDA</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-cyan-400/40 text-xs font-mono-code font-bold text-cyan-200">● 95%+ Disponibilidad</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-amber-400/40 text-xs font-mono-code font-bold text-amber-200">⚡ Emergencias 1–2h</span>
+              <span class="px-3 py-1 rounded-full bg-indigo-950/90 border border-emerald-400/40 text-xs font-mono-code font-bold text-emerald-200">🔒 Datos Protegidos</span>
             </div>
 
-            <!-- Botones CTA Principales (Full-width limpio en móviles pequeños) -->
-            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mt-6 sm:mt-7 px-2 sm:px-0">
-              <a href="#productos" class="toon-btn-primary px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2">
-                <span>Ver Paquetes y Precios</span>
-                <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+            <!-- Botones CTA Principales (Acceso en 1 clic al Catálogo + Paquetes) -->
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mt-6 sm:mt-7 px-1 sm:px-0">
+              <a href="#verticales" data-go-catalog class="hud-catalog-cta min-h-[50px] px-7 py-3.5 sm:py-4 rounded-full font-extrabold text-base sm:text-lg flex items-center justify-center gap-2.5">
+                <i data-lucide="layout-grid" class="w-5 h-5 shrink-0"></i>
+                <span>Ver Catálogo</span>
+                <i data-lucide="arrow-down" class="w-5 h-5 shrink-0"></i>
               </a>
-              <a href="#promo-mantenimiento" class="toon-btn-primary px-6 sm:px-7 py-3.5 sm:py-4 rounded-full bg-white text-slate-950 hover:bg-amber-200 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2">
-                <i data-lucide="sparkles" class="w-5 h-5 text-fuchsia-600"></i>
-                <span>Promo Web $2,000/mes</span>
+              <a href="#productos" class="toon-btn-primary min-h-[50px] px-6 py-3.5 sm:py-4 rounded-full bg-white text-slate-950 hover:bg-amber-200 font-extrabold text-base flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-5 h-5 text-fuchsia-700 shrink-0"></i>
+                <span>Paquetes y Promo $2,000</span>
               </a>
             </div>
 
-            <!-- Pedestal Central Destacado del Hero (Adaptado para lectura perfecta en móvil) -->
-            <div class="mt-7 sm:mt-9 w-full max-w-md rounded-3xl bg-slate-950/90 border-2 border-amber-400/65 p-4 sm:p-5 shadow-2xl relative overflow-hidden">
+            <!-- Pedestal Central Destacado del Hero (Acceso sin costo para empresas, negocios y estudiantes) -->
+            <div class="mt-7 sm:mt-8 w-full max-w-lg rounded-3xl bg-slate-950/90 border-2 border-amber-400/65 p-4 sm:p-5 shadow-2xl relative overflow-hidden">
               <div class="absolute -right-8 -top-8 w-28 h-28 bg-emerald-400/20 blur-2xl rounded-full"></div>
-              <div class="flex flex-col min-[410px]:flex-row items-center justify-between gap-3.5 text-center min-[410px]:text-left">
+              <div class="flex flex-col min-[450px]:flex-row items-center justify-between gap-3.5 text-center min-[450px]:text-left">
                 <div>
-                  <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-[11px] uppercase tracking-wider">
-                    Sesión Inicial B2B
+                  <span class="inline-block px-3 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider">
+                    Sesión Inicial Sin Costo
                   </span>
                   <h2 class="font-display font-bold text-lg sm:text-xl text-white mt-1.5">
-                    Diagnóstico Técnico & Operativo
+                    Diagnóstico Técnico y Operativo
                   </h2>
-                  <p class="text-xs sm:text-sm text-slate-200 mt-1 leading-snug">
-                    Detectamos cuellos de botella, procesos automatizables y mejoras para tu web o sistema.
+                  <p class="text-sm sm:text-base text-slate-200 mt-1 leading-snug">
+                    Revisamos tu web, sistema o idea (empresas, negocios o asesoría para estudiantes) y te damos un plan claro.
                   </p>
                 </div>
-                <div class="min-[410px]:text-right shrink-0 flex min-[410px]:block items-center gap-3 pt-2 min-[410px]:pt-0 border-t min-[410px]:border-t-0 border-white/10 w-full min-[410px]:w-auto justify-between">
+                <div class="min-[450px]:text-right shrink-0 flex min-[450px]:block items-center gap-3 pt-2 min-[450px]:pt-0 border-t min-[450px]:border-t-0 border-white/10 w-full min-[450px]:w-auto justify-between">
                   <div>
-                    <span class="block text-xs line-through text-slate-400 font-mono-code">$2,999</span>
-                    <span class="font-tech font-extrabold text-2xl text-emerald-400 block leading-none">$0 MXN</span>
+                    <span class="block text-xs line-through text-slate-300 font-mono-code">$2,999</span>
+                    <span class="font-tech font-extrabold text-2xl text-emerald-300 block leading-none">$0 MXN</span>
                   </div>
-                  <a href="#contacto" class="inline-block min-[410px]:mt-2 px-4 py-2 min-[410px]:py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs border-2 border-slate-950 transition">
+                  <a href="#contacto" class="min-h-[44px] inline-flex items-center justify-center min-[450px]:mt-2 px-4 py-2 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm border-2 border-slate-950 transition">
                     Agendar →
                   </a>
                 </div>
@@ -357,6 +375,81 @@
             </div>
           </div>
 
+        </div>
+
+        <!-- SELECTOR RÁPIDO DE 1 CLIC: "¿QUÉ NECESITAS RESOLVER HOY?" (ESTILO SELECCIÓN DE MISIÓN HUD) -->
+        <div class="max-w-5xl mx-auto mt-8 sm:mt-10 rounded-3xl bg-slate-950/90 border-2 border-cyan-400/45 p-4 sm:p-6 shadow-2xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <span class="inline-block px-3 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/45 text-cyan-200 font-mono-code text-xs font-bold mb-1">
+                ACCESO DIRECTO EN 1 CLIC
+              </span>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-white">
+                🎯 ¿Qué necesitas resolver hoy?
+              </h2>
+            </div>
+            <p class="text-sm sm:text-base text-slate-200">
+              Toca una opción para ir directo a los servicios ideales para ti:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" data-mission-filter="Desarrollo" class="hud-mission-card min-h-[72px] p-4 text-left flex items-start gap-3.5 cursor-pointer">
+              <span class="w-11 h-11 rounded-2xl bg-cyan-400/20 border border-cyan-300/50 text-cyan-200 flex items-center justify-center shrink-0">
+                <i data-lucide="globe" class="w-5 h-5"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-display font-bold text-base sm:text-lg text-white leading-snug">
+                  Crear Página Web, Tienda o App
+                </span>
+                <span class="block text-sm text-slate-200 mt-0.5">
+                  Sitios web, tiendas en línea, software a medida y nube • $799/h
+                </span>
+              </span>
+            </button>
+
+            <button type="button" data-mission-filter="Diseno" class="hud-mission-card min-h-[72px] p-4 text-left flex items-start gap-3.5 cursor-pointer">
+              <span class="w-11 h-11 rounded-2xl bg-fuchsia-400/20 border border-fuchsia-300/50 text-fuchsia-200 flex items-center justify-center shrink-0">
+                <i data-lucide="palette" class="w-5 h-5"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-display font-bold text-base sm:text-lg text-white leading-snug">
+                  Diseño Visual, Video y Publicidad
+                </span>
+                <span class="block text-sm text-slate-200 mt-0.5">
+                  Imagen digital, edición de video, modelos 3D y anuncios • $699/h
+                </span>
+              </span>
+            </button>
+
+            <button type="button" data-mission-filter="Estrategicas" class="hud-mission-card min-h-[72px] p-4 text-left flex items-start gap-3.5 cursor-pointer">
+              <span class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/50 text-amber-200 flex items-center justify-center shrink-0">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-display font-bold text-base sm:text-lg text-white leading-snug">
+                  Mejorar Ventas, Logística y Seguridad
+                </span>
+                <span class="block text-sm text-slate-200 mt-0.5">
+                  Reducir gastos, ordenar clientes y proteger datos • $999/h
+                </span>
+              </span>
+            </button>
+
+            <button type="button" data-mission-target="#promo-mantenimiento" class="hud-mission-card min-h-[72px] p-4 text-left flex items-start gap-3.5 cursor-pointer">
+              <span class="w-11 h-11 rounded-2xl bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 flex items-center justify-center shrink-0">
+                <i data-lucide="wrench" class="w-5 h-5"></i>
+              </span>
+              <span class="min-w-0">
+                <span class="block font-display font-bold text-base sm:text-lg text-white leading-snug">
+                  Actualizar o Reparar mi Web Actual
+                </span>
+                <span class="block text-sm text-slate-200 mt-0.5">
+                  Promoción mensual todo incluido por $2,000 MXN / mes
+                </span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -413,13 +506,13 @@
 
           <!-- Selector de Pestañas en una sola fila deslizable en móvil -->
           <div class="w-full lg:w-auto flex items-center gap-2 overflow-x-auto no-scrollbar bg-slate-950/75 p-1.5 sm:p-2 rounded-2xl sm:rounded-full border-2 border-white/15">
-            <button type="button" data-carousel-tab="paquetes" class="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer">
+            <button type="button" data-carousel-tab="paquetes" class="shrink-0 min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer">
               Bolsas de Horas (5%–20% OFF)
             </button>
-            <button type="button" data-carousel-tab="retainers" class="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
+            <button type="button" data-carousel-tab="retainers" class="shrink-0 min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
               Planes Mensuales & Promo Web
             </button>
-            <button type="button" data-carousel-tab="tarifas" class="shrink-0 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
+            <button type="button" data-carousel-tab="tarifas" class="shrink-0 min-h-[44px] px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer">
               Por Hora & Diagnóstico $0
             </button>
           </div>
@@ -483,26 +576,26 @@
                 Mantenimiento Mensual para Páginas Web por <span class="text-gold-deco">$2,000 MXN / mes</span>
               </h3>
 
-              <p class="text-sm sm:text-lg text-slate-100 leading-relaxed">
+              <p class="text-base sm:text-lg text-slate-100 leading-relaxed">
                 Olvídate de tener una página estática o desactualizada. Mantenemos tu sitio impecable, fresco en cada temporada comercial y funcionando al 100%:
               </p>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div class="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/10 border border-white/15">
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <i data-lucide="refresh-cw" class="w-5 h-5 text-cyan-300 shrink-0 mt-0.5"></i>
-                  <span class="text-xs sm:text-[15px] text-white font-semibold"><strong>Modificaciones continuas</strong> de textos, imágenes, precios y secciones.</span>
+                  <span class="text-sm sm:text-base text-white font-semibold"><strong>Modificaciones continuas</strong> de textos, imágenes, precios y secciones.</span>
                 </div>
-                <div class="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/10 border border-white/15">
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <i data-lucide="party-popper" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5"></i>
-                  <span class="text-xs sm:text-[15px] text-white font-semibold"><strong>Cambios temáticos completos</strong> para eventos, campañas y festividades.</span>
+                  <span class="text-sm sm:text-base text-white font-semibold"><strong>Cambios temáticos completos</strong> para eventos, campañas y festividades.</span>
                 </div>
-                <div class="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/10 border border-white/15">
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <i data-lucide="wrench" class="w-5 h-5 text-emerald-300 shrink-0 mt-0.5"></i>
-                  <span class="text-xs sm:text-[15px] text-white font-semibold"><strong>Solución rápida de errores</strong> y ajustes visuales en móvil y escritorio.</span>
+                  <span class="text-sm sm:text-base text-white font-semibold"><strong>Solución rápida de errores</strong> y ajustes visuales en móvil y escritorio.</span>
                 </div>
-                <div class="flex items-start gap-3 p-3 sm:p-3.5 rounded-2xl bg-white/10 border border-white/15">
+                <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 border border-white/15">
                   <i data-lucide="plus-circle" class="w-5 h-5 text-fuchsia-300 shrink-0 mt-0.5"></i>
-                  <span class="text-xs sm:text-[15px] text-white font-semibold"><strong>Agregados puntuales</strong> y <strong>soporte técnico directo</strong> todo el mes.</span>
+                  <span class="text-sm sm:text-base text-white font-semibold"><strong>Agregados puntuales</strong> y <strong>soporte técnico directo</strong> todo el mes.</span>
                 </div>
               </div>
 
@@ -510,14 +603,14 @@
                 <button
                   id="btn-add-web-promo"
                   type="button"
-                  class="toon-btn-primary px-6 py-3.5 sm:py-4 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-950 font-extrabold text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer"
+                  class="toon-btn-primary min-h-[48px] px-6 py-3.5 sm:py-4 rounded-full bg-amber-300 hover:bg-amber-200 text-slate-950 font-extrabold text-base flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <i data-lucide="sparkles" class="w-5 h-5 shrink-0"></i>
                   <span>¡Agregar Promo $2,000/mes!</span>
                 </button>
                 <a
                   href="mailto:perspectivesct.shop@gmail.com?subject=Contratar%20Promoci%C3%B3n%20Mantenimiento%20Web%20(%242%2C000%20MXN%2Fmes)"
-                  class="px-6 py-3.5 sm:py-4 rounded-full bg-white/15 hover:bg-white/25 border-2 border-white/30 text-white font-extrabold text-sm sm:text-base transition flex items-center justify-center gap-2"
+                  class="min-h-[48px] px-6 py-3.5 sm:py-4 rounded-full bg-white/15 hover:bg-white/25 border-2 border-white/30 text-white font-extrabold text-base transition flex items-center justify-center gap-2"
                 >
                   <i data-lucide="mail" class="w-4 h-4 text-cyan-300 shrink-0"></i>
                   <span>Solicitar por Correo</span>
@@ -561,20 +654,20 @@
                   <i data-lucide="layers" class="w-5 h-5 shrink-0"></i>
                   <span>¿Tienes otro servicio o plataforma digital?</span>
                 </div>
-                <p class="text-xs sm:text-sm text-slate-100 leading-relaxed">
-                  Pregunta por nuestros <strong>planes de mantenimiento para otros servicios digitales</strong> (aplicaciones móviles, tiendas e-commerce avanzadas, software logístico, automatizaciones o servidores cloud). <span class="text-amber-300 font-semibold">La cotización varía según el tipo de servicio o plataforma que requieras.</span>
+                <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                  Pregunta por nuestros <strong>planes de mantenimiento para otros servicios digitales</strong> (aplicaciones móviles, tiendas en línea avanzadas, software logístico, automatizaciones o servidores en la nube). <span class="text-amber-300 font-semibold">La cotización varía según el tipo de servicio o plataforma que requieras.</span>
                 </p>
                 <div class="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
                   <button
                     id="btn-ask-other-maint"
                     type="button"
-                    class="px-4 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-xs sm:text-sm border-2 border-slate-950 transition cursor-pointer text-center"
+                    class="min-h-[44px] px-5 py-2.5 rounded-full bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-extrabold text-sm border-2 border-slate-950 transition cursor-pointer text-center"
                   >
                     Cotizar mi Plataforma →
                   </button>
                   <a
                     href="mailto:perspectivesct.shop@gmail.com?subject=Informaci%C3%B3n%20Mantenimiento%20para%20Otros%20Servicios%20Digitales"
-                    class="px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs sm:text-sm border border-white/20 transition text-center break-all"
+                    class="min-h-[44px] px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition flex items-center justify-center text-center break-all"
                   >
                     perspectivesct.shop@gmail.com
                   </a>
@@ -586,15 +679,15 @@
         </div>
 
         <!-- Nota de Transparencia Comercial -->
-        <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-slate-950/70 border border-white/15 text-xs sm:text-sm text-slate-200">
+        <div class="mt-7 sm:mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-slate-950/70 border border-white/15 text-sm sm:text-base text-slate-200">
           <div class="flex items-start sm:items-center gap-2.5">
             <i data-lucide="badge-check" class="w-5 h-5 text-amber-300 shrink-0 mt-0.5 sm:mt-0"></i>
             <span><strong>Transparencia Total:</strong> Promociones no acumulables. Entregamos el 100% de la titularidad de tu código y diseño al liquidar tu proyecto.</span>
           </div>
-          <div class="flex items-center gap-3 font-mono-code text-xs text-cyan-300 font-bold shrink-0">
-            <span>Alcance SOW Claro</span>
+          <div class="flex items-center gap-3 font-mono-code text-xs sm:text-sm text-cyan-300 font-bold shrink-0">
+            <span>Entregables Claros por Escrito</span>
             <span>•</span>
-            <span>Confidencialidad NDA</span>
+            <span>Confidencialidad Incluida</span>
           </div>
         </div>
 
@@ -607,37 +700,37 @@
     </svg>
 
     <!-- ======================================================================
-         CAPÍTULO 3: CATÁLOGO DE 17 SERVICIOS (DE 4 EN 4 POR FILA HORIZONTAL)
+         CAPÍTULO 3: CATÁLOGO COMPLETO DE 17 SERVICIOS (TARJETAS HUD LEGIBLES)
          ====================================================================== -->
     <section id="verticales" data-stage-bg="#15203f" class="relative py-12 sm:py-24">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="text-center max-w-3xl mx-auto mb-7 sm:mb-10 reveal-up">
-          <span class="inline-block px-3.5 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/45 text-cyan-200 font-mono-code text-[11px] sm:text-xs font-bold mb-2.5">
-            CATÁLOGO DE SOLUCIONES DIGITALES • 17 LÍNEAS ESPECIALIZADAS
+          <span class="inline-block px-3.5 py-1 rounded-full bg-cyan-400/20 border border-cyan-300/45 text-cyan-200 font-mono-code text-xs font-bold mb-2.5">
+            CATÁLOGO DE SOLUCIONES DIGITALES • 17 SERVICIOS ESPECIALIZADOS
           </span>
           <h2 class="font-display font-bold text-2xl sm:text-5xl text-white tracking-normal leading-tight">
             Tecnología, Diseño Digital y <span class="text-gold-deco">Mejora Operativa</span>
           </h2>
-          <p class="text-slate-100 text-sm sm:text-lg mt-2.5 leading-relaxed">
-            Explora nuestros servicios organizados en bloques ágiles de 4 en 4: desde desarrollo web, software e infraestructura cloud hasta optimización logística y ahorro operativo.
+          <p class="text-slate-100 text-base sm:text-lg mt-2.5 leading-relaxed">
+            Encuentra aquí nuestros 17 servicios con precios transparentes por hora. Disponibles para empresas, negocios locales, emprendedores y asesorías para proyectos académicos.
           </p>
         </div>
 
-        <!-- Barra de Filtros (1 fila horizontal limpia en móvil) y Buscador -->
-        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 mb-6 p-3.5 sm:p-4 rounded-3xl bg-slate-950/75 border-2 border-white/15">
+        <!-- Barra de Filtros y Buscador (Botones >= 44px y lectura directa) -->
+        <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 mb-6 p-3.5 sm:p-4 rounded-3xl bg-slate-950/80 border-2 border-cyan-400/30">
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 lg:pb-0">
-            <button type="button" data-vert-filter="all" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer">
-              Todos (17)
+            <button type="button" data-vert-filter="all" class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 shadow-md transition cursor-pointer">
+              Todos los Servicios (17)
             </button>
-            <button type="button" data-vert-filter="Desarrollo" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
-              Desarrollo & Cloud • $799/h (8)
+            <button type="button" data-vert-filter="Desarrollo" class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
+              Web, Software y Nube • $799/h (8)
             </button>
-            <button type="button" data-vert-filter="Diseno" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
-              Diseño & Video • $699/h (5)
+            <button type="button" data-vert-filter="Diseno" class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
+              Diseño, Arte y Video • $699/h (5)
             </button>
-            <button type="button" data-vert-filter="Estrategicas" class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
-              Operación & Negocio • $999/h (4)
+            <button type="button" data-vert-filter="Estrategicas" class="shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-bold bg-white/10 text-white border border-white/15 hover:bg-white/20 transition cursor-pointer">
+              Logística, Ventas y Seguridad • $999/h (4)
             </button>
           </div>
 
@@ -646,18 +739,24 @@
             <input
               id="vertical-search-input"
               type="search"
+              aria-label="Buscar servicio en el catálogo"
               placeholder="Buscar: Web, IA, Cloud, Logística, Apps..."
-              class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300"
+              class="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-full bg-white/10 border border-white/25 text-base text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300"
             />
           </div>
         </div>
 
-        <p id="verticals-count" class="text-xs sm:text-sm font-mono-code text-slate-200 mb-4 px-1">
-          Mostrando 17 de 17 servicios (organizados de 4 en 4 por fila)
-        </p>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+          <p id="verticals-count" class="text-sm sm:text-base font-mono-code text-slate-100">
+            Mostrando 17 de 17 servicios disponibles
+          </p>
+          <button id="verticals-clear-filter" type="button" class="hidden min-h-[44px] px-4 py-2 rounded-full bg-cyan-400/20 hover:bg-cyan-400/30 border border-cyan-300/50 text-cyan-200 text-sm font-bold cursor-pointer">
+            Mostrar todos (17)
+          </button>
+        </div>
 
-        <!-- Contenedor de Filas Horizontales de 4 en 4 Servicios -->
-        <div id="verticals-grid" class="space-y-5 sm:space-y-6">
+        <!-- Cuadrícula Compacta de Servicios (2 cols móvil/tablet, 4 cols desktop) -->
+        <div id="verticals-grid" class="catalog-compact-grid">
           <!-- Renderizado dinámicamente por assets/js/main.js -->
         </div>
 
@@ -678,7 +777,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <!-- MARCADOR DE PRECIO EN VIVO FIJO EXCLUSIVO PARA MÓVIL (lg:hidden) -->
-        <div class="lg:hidden sticky top-[58px] z-30 mb-3 rounded-2xl bg-slate-950/95 backdrop-blur-xl border-2 border-cyan-400 px-3.5 py-2.5 shadow-2xl flex items-center justify-between gap-2">
+        <div class="lg:hidden sticky top-[62px] z-30 mb-3 rounded-2xl bg-slate-950/98 border-2 border-cyan-400 px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-1.5">
               <span class="text-[10px] font-mono-code uppercase text-slate-300 font-bold">Tu Bolsa:</span>
@@ -725,95 +824,95 @@
               <!-- Slider 1: Desarrollo -->
               <div class="p-3.5 sm:p-0 rounded-2xl bg-white/[0.04] sm:bg-transparent border border-white/10 sm:border-0">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-                  <label for="slider-dev" class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-cyan-400 shrink-0"></span>
+                  <label for="slider-dev" class="text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-cyan-400 shrink-0"></span>
                     <span>Ingeniería & Desarrollo <small class="font-mono-code text-cyan-200 font-bold">($799/h)</small></span>
                   </label>
-                  <div class="flex items-center gap-1.5 ml-auto">
-                    <button type="button" data-step-target="devHours" data-step-delta="-5" data-step-max="80" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">-</button>
-                    <span id="val-dev-hours" class="font-mono-code font-bold text-cyan-300 text-base sm:text-lg min-w-[44px] text-center">20 h</span>
-                    <button type="button" data-step-target="devHours" data-step-delta="5" data-step-max="80" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">+</button>
-                    <span id="val-dev-mxn" class="lg:hidden text-xs font-mono-code text-slate-300 ml-1">$15,980</span>
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" aria-label="Restar 5 horas de Desarrollo" data-step-target="devHours" data-step-delta="-5" data-step-max="80" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">-</button>
+                    <span id="val-dev-hours" class="font-mono-code font-bold text-cyan-300 text-base sm:text-lg min-w-[48px] text-center">20 h</span>
+                    <button type="button" aria-label="Sumar 5 horas de Desarrollo" data-step-target="devHours" data-step-delta="5" data-step-max="80" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">+</button>
+                    <span id="val-dev-mxn" class="lg:hidden text-xs font-mono-code text-slate-200 ml-1">$15,980</span>
                   </div>
                 </div>
                 <input id="slider-dev" type="range" min="0" max="80" step="5" value="20" class="prism-slider" />
-                <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Páginas Web, E-commerce, Software logístico, Apps móviles, IA, Cloud y APIs.</p>
+                <p class="text-sm sm:text-base text-slate-200 mt-1.5">Páginas Web, tiendas en línea, programas de logística, apps móviles, IA y nube.</p>
               </div>
 
               <!-- Slider 2: Diseño -->
               <div class="p-3.5 sm:p-0 rounded-2xl bg-white/[0.04] sm:bg-transparent border border-white/10 sm:border-0">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-                  <label for="slider-design" class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-fuchsia-400 shrink-0"></span>
+                  <label for="slider-design" class="text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-fuchsia-400 shrink-0"></span>
                     <span>Diseño Digital, Arte & Video <small class="font-mono-code text-fuchsia-200 font-bold">($699/h)</small></span>
                   </label>
-                  <div class="flex items-center gap-1.5 ml-auto">
-                    <button type="button" data-step-target="designHours" data-step-delta="-5" data-step-max="60" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">-</button>
-                    <span id="val-design-hours" class="font-mono-code font-bold text-fuchsia-300 text-base sm:text-lg min-w-[44px] text-center">10 h</span>
-                    <button type="button" data-step-target="designHours" data-step-delta="5" data-step-max="60" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">+</button>
-                    <span id="val-design-mxn" class="lg:hidden text-xs font-mono-code text-slate-300 ml-1">$6,990</span>
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" aria-label="Restar 5 horas de Diseño" data-step-target="designHours" data-step-delta="-5" data-step-max="60" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">-</button>
+                    <span id="val-design-hours" class="font-mono-code font-bold text-fuchsia-300 text-base sm:text-lg min-w-[48px] text-center">10 h</span>
+                    <button type="button" aria-label="Sumar 5 horas de Diseño" data-step-target="designHours" data-step-delta="5" data-step-max="60" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">+</button>
+                    <span id="val-design-mxn" class="lg:hidden text-xs font-mono-code text-slate-200 ml-1">$6,990</span>
                   </div>
                 </div>
                 <input id="slider-design" type="range" min="0" max="60" step="5" value="10" class="prism-slider" />
-                <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Interfaces UX/UI, visualización 2D/3D, activos con IA, edición de video y campañas web.</p>
+                <p class="text-sm sm:text-base text-slate-200 mt-1.5">Diseño visual fácil de usar, modelos 2D/3D, imágenes con IA, edición de video y anuncios.</p>
               </div>
 
               <!-- Slider 3: Estrategia Operativa -->
               <div class="p-3.5 sm:p-0 rounded-2xl bg-white/[0.04] sm:bg-transparent border border-white/10 sm:border-0">
                 <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
-                  <label for="slider-strat" class="text-sm sm:text-base font-extrabold text-white flex items-center gap-2">
-                    <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-400 shrink-0"></span>
+                  <label for="slider-strat" class="text-base font-extrabold text-white flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-400 shrink-0"></span>
                     <span>Estrategia Operativa & Logística <small class="font-mono-code text-amber-200 font-bold">($999/h)</small></span>
                   </label>
-                  <div class="flex items-center gap-1.5 ml-auto">
-                    <button type="button" data-step-target="stratHours" data-step-delta="-5" data-step-max="60" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">-</button>
-                    <span id="val-strat-hours" class="font-mono-code font-bold text-amber-300 text-base sm:text-lg min-w-[44px] text-center">10 h</span>
-                    <button type="button" data-step-target="stratHours" data-step-delta="5" data-step-max="60" class="lg:hidden w-7 h-7 rounded-lg bg-white/15 text-white font-extrabold text-sm flex items-center justify-center cursor-pointer">+</button>
-                    <span id="val-strat-mxn" class="lg:hidden text-xs font-mono-code text-slate-300 ml-1">$9,990</span>
+                  <div class="flex items-center gap-2 ml-auto">
+                    <button type="button" aria-label="Restar 5 horas de Estrategia" data-step-target="stratHours" data-step-delta="-5" data-step-max="60" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">-</button>
+                    <span id="val-strat-hours" class="font-mono-code font-bold text-amber-300 text-base sm:text-lg min-w-[48px] text-center">10 h</span>
+                    <button type="button" aria-label="Sumar 5 horas de Estrategia" data-step-target="stratHours" data-step-delta="5" data-step-max="60" class="lg:hidden min-w-[44px] min-h-[44px] rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-lg flex items-center justify-center cursor-pointer">+</button>
+                    <span id="val-strat-mxn" class="lg:hidden text-xs font-mono-code text-slate-200 ml-1">$9,990</span>
                   </div>
                 </div>
                 <input id="slider-strat" type="range" min="0" max="60" step="5" value="10" class="prism-slider" />
-                <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Optimización logística, reducción de costos operativos, consejos financieros básicos prácticos, CRM y protección de datos.</p>
+                <p class="text-sm sm:text-base text-slate-200 mt-1.5">Mejora de logística, reducción de gastos diarios, consejos financieros básicos prácticos, control de clientes y seguridad.</p>
               </div>
             </div>
 
             <!-- Add-ons de Planes Mensuales -->
             <div class="mt-7 sm:mt-8 pt-6 border-t border-white/15">
-              <p class="text-xs sm:text-sm font-mono-code uppercase tracking-wider text-amber-300 font-bold mb-3.5">
+              <p class="text-sm font-mono-code uppercase tracking-wider text-amber-300 font-bold mb-3.5">
                 <span class="lg:hidden">PASO 2 • </span>+ Sumar Mantenimiento o Soporte Mensual Opcional
               </p>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label class="p-3.5 sm:p-4 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border-2 border-amber-300/50 flex items-center sm:items-start justify-between sm:justify-start gap-2.5 cursor-pointer transition">
-                  <div class="flex items-center sm:items-start gap-2.5">
-                    <input id="chk-ret-web-promo" type="checkbox" class="sm:mt-1 accent-amber-400 w-4 h-4 shrink-0" />
-                    <span class="text-xs sm:text-sm">
-                      <strong class="block text-white">Promo Mant. Web</strong>
-                      <span class="block text-xs text-slate-200">Cambios + Eventos</span>
-                    </span>
+                <label class="calc-addon-card min-h-[56px] p-3.5 rounded-2xl bg-amber-400/15 hover:bg-amber-400/25 border-2 border-amber-300/50 flex flex-col justify-between gap-2 cursor-pointer transition-colors">
+                  <div class="flex items-start gap-2.5 min-w-0 w-full">
+                    <input id="chk-ret-web-promo" type="checkbox" class="mt-0.5 accent-amber-400 w-5 h-5 shrink-0" />
+                    <div class="min-w-0">
+                      <strong class="block text-sm text-white leading-snug">Promo Mant. Web</strong>
+                      <span class="block text-xs text-slate-200 leading-snug">Cambios + Eventos</span>
+                    </div>
                   </div>
-                  <span class="text-amber-300 font-mono-code font-bold text-xs sm:text-sm shrink-0">$2,000/mes</span>
+                  <span class="self-start sm:self-end px-2.5 py-0.5 rounded-lg bg-slate-950/75 text-amber-300 font-mono-code font-bold text-xs sm:text-sm whitespace-nowrap">$2,000/mes</span>
                 </label>
 
-                <label class="p-3.5 sm:p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 flex items-center sm:items-start justify-between sm:justify-start gap-2.5 cursor-pointer transition">
-                  <div class="flex items-center sm:items-start gap-2.5">
-                    <input id="chk-ret-tech" type="checkbox" class="sm:mt-1 accent-cyan-400 w-4 h-4 shrink-0" />
-                    <span class="text-xs sm:text-sm">
-                      <strong class="block text-white">Servidores TI</strong>
-                      <span class="block text-xs text-slate-300">95% Uptime</span>
-                    </span>
+                <label class="calc-addon-card min-h-[56px] p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 flex flex-col justify-between gap-2 cursor-pointer transition-colors">
+                  <div class="flex items-start gap-2.5 min-w-0 w-full">
+                    <input id="chk-ret-tech" type="checkbox" class="mt-0.5 accent-cyan-400 w-5 h-5 shrink-0" />
+                    <div class="min-w-0">
+                      <strong class="block text-sm text-white leading-snug">Servidores TI</strong>
+                      <span class="block text-xs text-slate-200 leading-snug">95% Disponibilidad</span>
+                    </div>
                   </div>
-                  <span class="text-cyan-300 font-mono-code font-bold text-xs sm:text-sm shrink-0">$499/mes</span>
+                  <span class="self-start sm:self-end px-2.5 py-0.5 rounded-lg bg-slate-950/75 text-cyan-300 font-mono-code font-bold text-xs sm:text-sm whitespace-nowrap">$499/mes</span>
                 </label>
 
-                <label class="p-3.5 sm:p-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 flex items-center sm:items-start justify-between sm:justify-start gap-2.5 cursor-pointer transition">
-                  <div class="flex items-center sm:items-start gap-2.5">
-                    <input id="chk-ret-eco" type="checkbox" class="sm:mt-1 accent-violet-400 w-4 h-4 shrink-0" />
-                    <span class="text-xs sm:text-sm">
-                      <strong class="block text-white">Ecosistema Cloud</strong>
-                      <span class="block text-xs text-slate-300">Web + Apps + Cloud</span>
-                    </span>
+                <label class="calc-addon-card min-h-[56px] p-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 flex flex-col justify-between gap-2 cursor-pointer transition-colors">
+                  <div class="flex items-start gap-2.5 min-w-0 w-full">
+                    <input id="chk-ret-eco" type="checkbox" class="mt-0.5 accent-violet-400 w-5 h-5 shrink-0" />
+                    <div class="min-w-0">
+                      <strong class="block text-sm text-white leading-snug">Ecosistema Cloud</strong>
+                      <span class="block text-xs text-slate-200 leading-snug">Web + Apps + Nube</span>
+                    </div>
                   </div>
-                  <span class="text-violet-300 font-mono-code font-bold text-xs sm:text-sm shrink-0">$999/mes</span>
+                  <span class="self-start sm:self-end px-2.5 py-0.5 rounded-lg bg-slate-950/75 text-violet-300 font-mono-code font-bold text-xs sm:text-sm whitespace-nowrap">$999/mes</span>
                 </label>
               </div>
             </div>
@@ -825,7 +924,7 @@
                 <span id="calc-cap-label" class="font-mono-code font-bold text-cyan-300 shrink-0">40 / 120 hrs (33%)</span>
               </div>
               <div class="w-full h-2.5 sm:h-3 rounded-full bg-slate-900 overflow-hidden">
-                <div id="calc-cap-bar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-amber-400 transition-all duration-300" style="width: 33%"></div>
+                <div id="calc-cap-bar" class="h-full bg-gradient-to-r from-cyan-400 via-violet-500 to-amber-400 transition-[width] duration-200" style="width: 33%"></div>
               </div>
             </div>
           </div>
@@ -890,7 +989,7 @@
             <button
               id="btn-add-custom-bag"
               type="button"
-              class="toon-btn-primary mt-4 sm:mt-5 w-full py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-sm sm:text-base cursor-pointer"
+              class="toon-btn-primary mt-4 sm:mt-5 w-full min-h-[48px] py-3.5 sm:py-4 px-6 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-base cursor-pointer"
             >
               + Cargar esta Bolsa a mi Cotización
             </button>
@@ -969,25 +1068,25 @@
           </div>
 
           <div class="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-            <div class="bento-tech-card p-4 sm:p-6 relative">
-              <span class="font-display font-bold text-3xl sm:text-4xl text-amber-300/45">01</span>
-              <h3 class="font-display font-bold text-base sm:text-xl text-white mt-1 sm:mt-2">Diagnóstico Gratis</h3>
-              <p class="text-xs sm:text-[15px] text-slate-200 mt-1.5 leading-relaxed">Escuchamos tus objetivos bajo confidencialidad (NDA) y revisamos tu operación actual para detectar oportunidades tecnológicas claras.</p>
+            <div class="bento-tech-card hud-inventory-card p-5 sm:p-6 relative">
+              <span class="font-display font-bold text-3xl sm:text-4xl text-amber-300/60">01</span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-1 sm:mt-2">Diagnóstico Sin Costo</h3>
+              <p class="text-sm sm:text-base text-slate-100 mt-1.5 leading-relaxed">Escuchamos tus metas con total confidencialidad y revisamos tu operación actual para detectar soluciones prácticas.</p>
             </div>
-            <div class="bento-tech-card p-4 sm:p-6 relative">
-              <span class="font-display font-bold text-3xl sm:text-4xl text-cyan-300/45">02</span>
-              <h3 class="font-display font-bold text-base sm:text-xl text-white mt-1 sm:mt-2">Alcance Claro & ROI</h3>
-              <p class="text-xs sm:text-[15px] text-slate-200 mt-1.5 leading-relaxed">Definimos por escrito los entregables exactos (SOW), horas estimadas, cronograma de trabajo e impacto esperado en tiempos y ventas.</p>
+            <div class="bento-tech-card hud-inventory-card p-5 sm:p-6 relative">
+              <span class="font-display font-bold text-3xl sm:text-4xl text-cyan-300/60">02</span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-1 sm:mt-2">Plan Claro por Escrito</h3>
+              <p class="text-sm sm:text-base text-slate-100 mt-1.5 leading-relaxed">Definimos por escrito qué entregaremos, las horas estimadas, las fechas de avance y el beneficio esperado.</p>
             </div>
-            <div class="bento-tech-card p-4 sm:p-6 relative">
-              <span class="font-display font-bold text-3xl sm:text-4xl text-fuchsia-300/45">03</span>
-              <h3 class="font-display font-bold text-base sm:text-xl text-white mt-1 sm:mt-2">Sprints Ágiles</h3>
-              <p class="text-xs sm:text-[15px] text-slate-200 mt-1.5 leading-relaxed">Desarrollamos por etapas quincenales (Scrum) para software, web y diseño, mostrando avances reales e interactivos en cada corte.</p>
+            <div class="bento-tech-card hud-inventory-card p-5 sm:p-6 relative">
+              <span class="font-display font-bold text-3xl sm:text-4xl text-fuchsia-300/60">03</span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-1 sm:mt-2">Avances Quincenales</h3>
+              <p class="text-sm sm:text-base text-slate-100 mt-1.5 leading-relaxed">Trabajamos por etapas claras cada quince días para mostrarte avances reales y fáciles de probar.</p>
             </div>
-            <div class="bento-tech-card p-4 sm:p-6 relative">
-              <span class="font-display font-bold text-3xl sm:text-4xl text-emerald-300/45">04</span>
-              <h3 class="font-display font-bold text-base sm:text-xl text-white mt-1 sm:mt-2">QA, Lanzamiento & Soporte</h3>
-              <p class="text-xs sm:text-[15px] text-slate-200 mt-1.5 leading-relaxed">Probamos todo a detalle, desplegamos en la nube, te entregamos el 100% de tu proyecto y activamos mantenimiento continuo si lo deseas.</p>
+            <div class="bento-tech-card hud-inventory-card p-5 sm:p-6 relative">
+              <span class="font-display font-bold text-3xl sm:text-4xl text-emerald-300/60">04</span>
+              <h3 class="font-display font-bold text-lg sm:text-xl text-white mt-1 sm:mt-2">Pruebas, Entrega y Soporte</h3>
+              <p class="text-sm sm:text-base text-slate-100 mt-1.5 leading-relaxed">Probamos todo en celular y computadora, publicamos tu sistema, te entregamos el 100% y te acompañamos si deseas soporte continuo.</p>
             </div>
           </div>
         </div>
@@ -1045,10 +1144,10 @@
             <div class="bento-tech-card snap-center shrink-0 w-[255px] sm:w-auto p-5 sm:p-6 flex flex-col justify-between">
               <div>
                 <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-fuchsia-400 to-violet-600 text-white font-display font-bold text-base sm:text-lg flex items-center justify-center border-2 border-slate-950 mb-3.5">
-                  MA
+                  MD
                 </div>
                 <span class="text-[11px] font-mono-code text-fuchsia-300 font-bold">RAMA CREATIVA</span>
-                <h4 class="font-display font-bold text-lg sm:text-xl text-white mt-1">Marlen</h4>
+                <h4 class="font-display font-bold text-lg sm:text-xl text-white mt-1">Marlen Díaz</h4>
                 <p class="text-xs text-fuchsia-300 font-bold mb-2.5">Dirección Creativa, Arte & UX/UI</p>
                 <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">Diseño de experiencias interactivas, identidad visual moderna, visualización digital y sistemas UX/UI de alto impacto.</p>
               </div>
@@ -1182,26 +1281,32 @@
               </div>
             </div>
 
-            <form id="perspective-contact-form" class="lg:col-span-7 space-y-4">
+            <form id="perspective-contact-form" novalidate class="lg:col-span-7 space-y-4">
+              <!-- Campo oculto anti-bots (Honeypot) -->
+              <div class="hp-trap" aria-hidden="true">
+                <label for="contact-website-hp">Déjalo vacío si eres humano</label>
+                <input id="contact-website-hp" name="website_hp" type="text" tabindex="-1" autocomplete="off" />
+              </div>
+
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="contact-name" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">Nombre y Cargo *</label>
-                  <input id="contact-name" type="text" required placeholder="Ej. Ing. Roberto Méndez — Operaciones" class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-300" />
+                  <label for="contact-name" class="block text-sm sm:text-base font-bold text-slate-100 mb-1.5">Tu Nombre y Cargo *</label>
+                  <input id="contact-name" type="text" required autocomplete="name" placeholder="Ej. Ing. Roberto Méndez — Operaciones" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white/10 border border-white/25 text-base text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300" />
                 </div>
                 <div>
-                  <label for="contact-company" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">Empresa o Marca</label>
-                  <input id="contact-company" type="text" placeholder="Nombre de tu negocio o proyecto" class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-300" />
+                  <label for="contact-company" class="block text-sm sm:text-base font-bold text-slate-100 mb-1.5">Empresa, Negocio o Escuela</label>
+                  <input id="contact-company" type="text" autocomplete="organization" placeholder="Nombre de tu negocio o proyecto" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white/10 border border-white/25 text-base text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300" />
                 </div>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label for="contact-email" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">Tu Correo de Contacto *</label>
-                  <input id="contact-email" type="email" required placeholder="contacto@tuempresa.com" class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-300" />
+                  <label for="contact-email" class="block text-sm sm:text-base font-bold text-slate-100 mb-1.5">Tu Correo de Contacto *</label>
+                  <input id="contact-email" type="email" required autocomplete="email" placeholder="contacto@tuempresa.com" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-white/10 border border-white/25 text-base text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300" />
                 </div>
                 <div>
-                  <label for="contact-vertical" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">Servicio o Promoción de Interés</label>
-                  <select id="contact-vertical" class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-white/20 text-sm text-white focus:outline-none focus:border-cyan-300">
+                  <label for="contact-vertical" class="block text-sm sm:text-base font-bold text-slate-100 mb-1.5">Servicio o Motivo de Contacto</label>
+                  <select id="contact-vertical" class="w-full min-h-[48px] px-4 py-3 rounded-2xl bg-slate-900 border border-white/25 text-base text-white focus:outline-none focus:border-cyan-300">
                     <option value="Promo Mantenimiento Mensual Páginas Web ($2,000 MXN/mes)">🔥 Promo Mantenimiento Web ($2,000 MXN/mes)</option>
                     <option value="Mantenimiento de Otros Servicios Digitales (Cotización según plataforma)">Mantenimiento de Otros Servicios Digitales (Variable)</option>
                     <option value="Diagnóstico Técnico y Operativo Gratuito ($0 MXN)">Diagnóstico Técnico y Operativo Gratuito ($0 MXN)</option>
@@ -1210,32 +1315,33 @@
                     <option value="Bolsa Pro Scale (40h • 12% OFF)">Bolsa Pro Scale (40h • 12% OFF)</option>
                     <option value="Business Partner (80h • 15% OFF)">Business Partner (80h • 15% OFF)</option>
                     <option value="Enterprise Custom (120h+ • 20% OFF)">Enterprise Custom (120h+ • 20% OFF)</option>
+                    <option value="Dudas, Soporte Técnico o Reporte de Errores">Dudas, Soporte Técnico o Reporte de Errores</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label for="contact-message" class="block text-xs sm:text-sm font-bold text-slate-200 mb-1.5">Detalles de tu Proyecto, Mantenimiento o Bolsa *</label>
-                <textarea id="contact-message" rows="4" required placeholder="Platícanos qué deseas desarrollar, actualizar o automatizar en tu empresa..." class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-cyan-300"></textarea>
+                <label for="contact-message" class="block text-sm sm:text-base font-bold text-slate-100 mb-1.5">Cuéntanos qué necesitas o qué falla deseas resolver *</label>
+                <textarea id="contact-message" rows="4" required placeholder="Platícanos qué deseas crear, actualizar, automatizar o si tienes alguna duda o error que reportar..." class="w-full px-4 py-3 rounded-2xl bg-white/10 border border-white/25 text-base text-white placeholder:text-slate-300 focus:outline-none focus:border-cyan-300"></textarea>
               </div>
 
               <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <label class="flex items-start sm:items-center gap-2.5 text-xs sm:text-sm text-slate-200 cursor-pointer">
-                  <input id="contact-nda" type="checkbox" checked class="mt-0.5 sm:mt-0 accent-emerald-400 w-4 h-4 shrink-0" />
-                  <span>Solicitar acuerdo de confidencialidad (NDA) y acepto la <button type="button" data-open-policy="privacidad" class="text-cyan-300 font-bold underline cursor-pointer">Política de Privacidad</button>.</span>
+                <label class="flex items-start sm:items-center gap-3 text-sm sm:text-base text-slate-100 cursor-pointer min-h-[44px]">
+                  <input id="contact-nda" type="checkbox" checked class="mt-1 sm:mt-0 accent-emerald-400 w-5 h-5 shrink-0" />
+                  <span>Solicitar acuerdo de confidencialidad y acepto el <button type="button" data-open-policy="privacidad" class="text-cyan-300 font-bold underline cursor-pointer">Aviso de Privacidad</button>.</span>
                 </label>
               </div>
 
               <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-                <button type="submit" class="toon-btn-primary px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-sm sm:text-base cursor-pointer text-center">
+                <button type="submit" class="toon-btn-primary min-h-[48px] px-8 py-3.5 sm:py-4 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-base cursor-pointer text-center">
                   Enviar Solicitud →
                 </button>
-                <button id="copy-brief-btn" type="button" class="px-5 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-bold border border-white/20 transition cursor-pointer text-center">
+                <button id="copy-brief-btn" type="button" class="min-h-[48px] px-5 py-3.5 sm:py-4 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm sm:text-base font-bold border border-white/25 transition cursor-pointer text-center">
                   Copiar Resumen de Bolsa
                 </button>
               </div>
 
-              <div id="contact-feedback" class="hidden pt-2"></div>
+              <div id="contact-feedback" role="status" aria-live="polite" class="hidden pt-2"></div>
             </form>
 
           </div>
@@ -1253,7 +1359,7 @@
   <!-- ========================================================================
        FOOTER CORPORATIVO COMPLETO (ESPACIADO CÓMODO EN MÓVIL)
        ======================================================================== -->
-  <footer data-stage-bg="#0e0c1d" class="relative z-10 bg-[#0e0c1d] pt-10 sm:pt-12 pb-24 sm:pb-16 border-t border-white/10">
+  <footer data-stage-bg="#0e0c1d" class="relative z-10 bg-[#0e0c1d] pt-10 sm:pt-12 pb-20 sm:pb-16 border-t border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-white/10">
@@ -1284,10 +1390,10 @@
 
         <div class="lg:col-span-3 space-y-2.5 text-sm">
           <h4 class="font-display font-bold uppercase text-xs tracking-wider text-emerald-300 mb-3">Políticas de Servicio</h4>
-          <button type="button" data-open-policy="privacidad" class="block text-left text-slate-300 hover:text-white transition cursor-pointer">Política de Privacidad y Datos (AES-256)</button>
-          <button type="button" data-open-policy="alcance" class="block text-left text-slate-300 hover:text-white transition cursor-pointer">Condiciones de Alcance (SOW) y Pagos</button>
-          <button type="button" data-open-policy="propiedad" class="block text-left text-slate-300 hover:text-white transition cursor-pointer">Entrega 100% de Código y Activos</button>
-          <button type="button" data-open-policy="sla" class="block text-left text-slate-300 hover:text-white transition cursor-pointer">SLAs de Soporte, QA y Confidencialidad</button>
+          <button type="button" data-open-policy="privacidad" class="min-h-[44px] flex items-center text-left text-slate-200 hover:text-white transition cursor-pointer">Aviso de Privacidad y Protección de Datos</button>
+          <button type="button" data-open-policy="alcance" class="min-h-[44px] flex items-center text-left text-slate-200 hover:text-white transition cursor-pointer">Condiciones de Alcance y Pagos</button>
+          <button type="button" data-open-policy="propiedad" class="min-h-[44px] flex items-center text-left text-slate-200 hover:text-white transition cursor-pointer">Entrega 100% de Código y Activos</button>
+          <button type="button" data-open-policy="sla" class="min-h-[44px] flex items-center text-left text-slate-200 hover:text-white transition cursor-pointer">Tiempos de Soporte y Confidencialidad</button>
         </div>
 
         <div class="lg:col-span-2 space-y-3 text-sm">
@@ -1311,38 +1417,38 @@
   </footer>
 
   <!-- ========================================================================
-       WIDGET ESQUINA INFERIOR DERECHA: MONITOR CRT BOT (ESCALADO EN MÓVIL)
+       WIDGET ESQUINA INFERIOR DERECHA: MONITOR CRT BOT (COMPACTO EN MÓVIL)
        ======================================================================== -->
-  <div class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end">
-    <div id="crt-bot-popover" class="hidden mb-2.5 w-[calc(100vw-24px)] max-w-[310px] rounded-3xl bg-slate-950/95 backdrop-blur-xl border-2 border-amber-400/65 p-4 sm:p-5 shadow-2xl">
+  <div class="fixed bottom-2 right-2 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end pointer-events-none">
+    <div id="crt-bot-popover" class="hidden pointer-events-auto mb-2 w-[calc(100vw-24px)] max-w-[310px] rounded-3xl bg-slate-950/98 border-2 border-amber-400/65 p-4 sm:p-5 shadow-2xl">
       <div class="flex items-center justify-between pb-2.5 border-b border-white/15">
         <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
           <strong class="font-display text-sm sm:text-base text-white">Perspecti-Bot • Asistente</strong>
         </div>
-        <button id="close-crt-bot" type="button" class="text-slate-300 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+        <button id="close-crt-bot" type="button" aria-label="Cerrar asistente" class="min-w-[44px] min-h-[44px] rounded-full bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white text-sm font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <p class="text-xs sm:text-sm text-slate-200 mt-2.5 mb-2.5 leading-relaxed">
+      <p class="text-sm text-slate-200 mt-2.5 mb-2.5 leading-relaxed">
         ¡Hola! Elige qué necesitas hoy y preparamos tu mensaje al instante:
       </p>
       <div class="space-y-2">
-        <button type="button" data-bot-prompt="Me interesa contratar la Promoción de Mantenimiento Mensual para Páginas Web por $2,000 MXN/mes." class="w-full text-left px-3 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-xs font-extrabold text-amber-200 transition cursor-pointer">
+        <button type="button" data-bot-prompt="Me interesa contratar la Promoción de Mantenimiento Mensual para Páginas Web por $2,000 MXN/mes." class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-sm font-extrabold text-amber-200 transition-colors cursor-pointer">
           🔥 Promo Mantenimiento Web ($2,000/mes)
         </button>
-        <button type="button" data-bot-prompt="Necesito crear o modernizar una Página Web, Tienda E-commerce o Aplicación Móvil." class="w-full text-left px-3 py-2.5 rounded-xl bg-white/10 hover:bg-violet-600/45 border border-white/15 text-xs font-bold text-white transition cursor-pointer">
+        <button type="button" data-bot-prompt="Necesito crear o modernizar una Página Web, Tienda E-commerce o Aplicación Móvil." class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-violet-600/45 border border-white/15 text-sm font-bold text-white transition-colors cursor-pointer">
           🌐 Crear Web, E-commerce o App ($799/h)
         </button>
-        <button type="button" data-bot-prompt="Busco Automatización con IA, Software Logístico a Medida o Infraestructura Cloud." class="w-full text-left px-3 py-2.5 rounded-xl bg-white/10 hover:bg-cyan-600/45 border border-white/15 text-xs font-bold text-white transition cursor-pointer">
+        <button type="button" data-bot-prompt="Busco Automatización con IA, Software Logístico a Medida o Infraestructura Cloud." class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-cyan-600/45 border border-white/15 text-sm font-bold text-white transition-colors cursor-pointer">
           🤖 Automatizar con IA / Software Logístico
         </button>
-        <button type="button" data-bot-prompt="Me interesa cotizar mantenimiento mensual para otro servicio o plataforma digital." class="w-full text-left px-3 py-2.5 rounded-xl bg-white/10 hover:bg-fuchsia-600/45 border border-white/15 text-xs font-bold text-white transition cursor-pointer">
+        <button type="button" data-bot-prompt="Me interesa cotizar mantenimiento mensual para otro servicio o plataforma digital." class="w-full min-h-[44px] text-left px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-fuchsia-600/45 border border-white/15 text-sm font-bold text-white transition-colors cursor-pointer">
           🛠️ Mantenimiento para Otros Sistemas
         </button>
       </div>
     </div>
 
-    <button id="crt-bot-trigger" type="button" aria-label="Abrir asistente rápido" class="crt-assistant-btn cursor-pointer relative group">
-      <svg viewBox="0 0 115 115" class="w-16 h-16 sm:w-24 sm:h-24">
+    <button id="crt-bot-trigger" type="button" aria-label="Abrir asistente rápido de diagnóstico" class="crt-assistant-btn pointer-events-auto cursor-pointer relative group rounded-2xl">
+      <svg viewBox="0 0 115 115" class="w-12 h-12 sm:w-20 sm:h-20">
         <defs>
           <path id="curvedTextPath" d="M 16,56 A 42,42 0 0,1 100,56" />
         </defs>
@@ -1365,7 +1471,7 @@
   <!-- ========================================================================
        DRAWER LATERAL: BOLSA DE INNOVACIÓN / COTIZADOR
        ======================================================================== -->
-  <div id="cart-backdrop" class="backdrop-fade fixed inset-0 bg-black/70 backdrop-blur-sm z-50"></div>
+  <div id="cart-backdrop" class="backdrop-fade fixed inset-0 bg-black/80 z-50"></div>
   <aside id="cart-drawer" aria-label="Bolsa de cotización" class="drawer-slide fixed top-0 right-0 bottom-0 w-full max-w-md bg-slate-950 border-l-2 border-amber-400/50 z-50 flex flex-col justify-between p-5 sm:p-6 shadow-2xl">
     <div>
       <div class="flex items-center justify-between pb-4 border-b border-white/15">
@@ -1373,7 +1479,7 @@
           <h3 class="font-display font-bold text-xl sm:text-2xl text-white">Tu Bolsa de Innovación</h3>
           <p class="text-xs sm:text-sm text-slate-300">Pre-cotización transparente • Perspective SCT</p>
         </div>
-        <button id="close-cart-btn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold cursor-pointer">✕</button>
+        <button id="close-cart-btn" type="button" aria-label="Cerrar bolsa" class="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div id="cart-items-list" class="mt-4 sm:mt-5 space-y-3 max-h-[55vh] overflow-y-auto pr-1">
@@ -1386,13 +1492,13 @@
         <span class="text-sm sm:text-base font-bold text-slate-200">Total Estimado:</span>
         <span id="cart-total-amount" class="font-tech font-extrabold text-2xl text-prism">$0 MXN</span>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Incluye alcance técnico claro por escrito (SOW), acuerdo de confidencialidad (NDA) y atención directa en <span class="text-cyan-300 font-mono-code break-all">perspectivesct.shop@gmail.com</span>.
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Incluye entregables claros por escrito, acuerdo de confidencialidad y atención directa en <span class="text-cyan-300 font-mono-code break-all">perspectivesct.shop@gmail.com</span>.
       </p>
-      <button id="cart-to-contact-btn" type="button" class="toon-btn-primary w-full py-3.5 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-sm cursor-pointer">
+      <button id="cart-to-contact-btn" type="button" class="toon-btn-primary w-full min-h-[48px] py-3.5 rounded-full bg-gradient-to-r from-amber-300 via-pink-400 to-cyan-300 text-slate-950 font-extrabold text-base cursor-pointer">
         Continuar a Solicitud de Proyecto →
       </button>
-      <button id="clear-cart-btn" type="button" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-rose-300 cursor-pointer">
+      <button id="clear-cart-btn" type="button" class="w-full min-h-[44px] py-2 text-sm font-bold text-slate-300 hover:text-rose-300 cursor-pointer">
         Vaciar bolsa
       </button>
     </div>
@@ -1401,7 +1507,7 @@
   <!-- ========================================================================
        MODAL: POLÍTICAS DE SERVICIO, PRIVACIDAD Y SLAs
        ======================================================================== -->
-  <div id="policy-modal" class="backdrop-fade fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-center justify-center p-3 sm:p-4">
+  <div id="policy-modal" class="backdrop-fade fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-3xl rounded-3xl sm:rounded-[32px] bg-slate-950 border-2 border-amber-400/55 p-5 sm:p-8 shadow-2xl max-h-[88vh] flex flex-col">
       <div class="flex items-start justify-between gap-3 pb-3.5 sm:pb-4 border-b border-white/15">
         <div>
@@ -1409,14 +1515,14 @@
           <h3 id="policy-doc-title" class="font-display font-bold text-lg sm:text-2xl text-white mt-1">Política de Privacidad y Resguardo Técnico</h3>
           <p id="policy-doc-updated" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
         </div>
-        <button id="close-policy-btn" type="button" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0 cursor-pointer">✕</button>
+        <button id="close-policy-btn" type="button" aria-label="Cerrar ventana de políticas" class="min-w-[44px] min-h-[44px] rounded-full bg-white/15 hover:bg-white/25 text-white font-bold shrink-0 flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-3.5 border-b border-white/15">
-        <button type="button" data-policy-tab="privacidad" class="shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 cursor-pointer">Privacidad & Datos</button>
-        <button type="button" data-policy-tab="alcance" class="shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">Alcance SOW & Pagos</button>
-        <button type="button" data-policy-tab="propiedad" class="shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">Entrega 100% Código</button>
-        <button type="button" data-policy-tab="sla" class="shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">SLAs & Confidencialidad</button>
+        <button type="button" data-policy-tab="privacidad" class="shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-extrabold bg-amber-300 text-slate-950 border-2 border-slate-950 cursor-pointer">Privacidad & Datos</button>
+        <button type="button" data-policy-tab="alcance" class="shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">Alcance y Pagos</button>
+        <button type="button" data-policy-tab="propiedad" class="shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">Entrega 100% Código</button>
+        <button type="button" data-policy-tab="sla" class="shrink-0 min-h-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-sm font-bold bg-white/10 text-slate-200 cursor-pointer">Soporte y Confidencialidad</button>
       </div>
 
       <div id="policy-doc-body" class="py-4 sm:py-5 overflow-y-auto pr-1 flex-1">
@@ -1428,12 +1534,12 @@
   <!-- ========================================================================
        MODAL: COMMAND PALETTE / BUSCADOR INSTANTÁNEO (CTRL + K)
        ======================================================================== -->
-  <div id="cmd-modal" class="backdrop-fade fixed inset-0 bg-black/75 backdrop-blur-md z-50 flex items-start justify-center pt-16 sm:pt-20 p-3 sm:p-4">
+  <div id="cmd-modal" class="backdrop-fade fixed inset-0 bg-black/80 z-50 flex items-start justify-center pt-16 sm:pt-20 p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-3xl bg-slate-950 border-2 border-cyan-400/55 p-4 sm:p-5 shadow-2xl">
       <div class="flex items-center gap-2.5 pb-3 border-b border-white/15">
         <i data-lucide="terminal" class="w-5 h-5 text-cyan-300 shrink-0"></i>
-        <input id="cmd-input" type="text" placeholder="Busca servicio, paquete o promo (ej. Web, IA, Cloud)..." class="w-full bg-transparent text-sm sm:text-base text-white placeholder:text-slate-400 focus:outline-none" />
-        <button id="close-cmd-btn" type="button" class="text-xs font-mono-code font-bold px-2.5 py-1 rounded bg-white/15 text-slate-200 cursor-pointer shrink-0">ESC</button>
+        <input id="cmd-input" type="text" aria-label="Buscar servicio o paquete" placeholder="Busca servicio, paquete o promo (ej. Web, IA, Cloud)..." class="w-full min-h-[44px] bg-transparent text-base text-white placeholder:text-slate-300 focus:outline-none" />
+        <button id="close-cmd-btn" type="button" aria-label="Cerrar buscador" class="min-w-[44px] min-h-[44px] text-xs font-mono-code font-bold px-3 py-1 rounded-xl bg-white/15 text-slate-100 cursor-pointer shrink-0">ESC</button>
       </div>
       <div id="cmd-results" class="mt-3 space-y-1 max-h-72 sm:max-h-80 overflow-y-auto"></div>
     </div>
@@ -1442,13 +1548,13 @@
   <!-- ========================================================================
        BANNER DE PREFERENCIAS LOCALES (SIN COLISIÓN CON EL BOT EN MÓVIL)
        ======================================================================== -->
-  <div id="cookie-banner" class="hidden fixed bottom-3 left-3 right-20 sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-slate-950/95 backdrop-blur-xl border-2 border-white/20 p-3.5 sm:p-4 shadow-2xl">
-    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
-      🔒 Usamos almacenamiento local únicamente para guardar tu <strong>Bolsa de Innovación</strong> conforme a nuestra <button type="button" data-open-policy="privacidad" class="text-cyan-300 font-bold underline cursor-pointer">Política de Privacidad</button>.
+  <div id="cookie-banner" class="hidden fixed bottom-3 left-3 right-16 sm:bottom-4 sm:left-4 sm:right-auto sm:max-w-md z-40 rounded-2xl bg-slate-950/98 border-2 border-white/20 p-3.5 sm:p-4 shadow-xl">
+    <p class="text-sm text-slate-200 leading-relaxed">
+      🔒 Usamos almacenamiento local únicamente para guardar tu <strong>Bolsa de Innovación</strong> conforme a nuestro <button type="button" data-open-policy="privacidad" class="text-cyan-300 font-bold underline cursor-pointer">Aviso de Privacidad</button>.
     </p>
     <div class="flex items-center gap-2 mt-2.5">
-      <button id="cookie-accept-all" type="button" class="px-3.5 py-1.5 rounded-full bg-amber-300 text-slate-950 font-extrabold text-xs border-2 border-slate-950 cursor-pointer">Entendido</button>
-      <button id="cookie-essential" type="button" class="px-3 py-1.5 rounded-full bg-white/10 text-slate-200 font-bold text-xs cursor-pointer">Cerrar</button>
+      <button id="cookie-accept-all" type="button" class="min-h-[44px] px-4 py-2 rounded-full bg-amber-300 text-slate-950 font-extrabold text-sm border-2 border-slate-950 cursor-pointer">Entendido</button>
+      <button id="cookie-essential" type="button" class="min-h-[44px] px-4 py-2 rounded-full bg-white/10 text-slate-200 font-bold text-sm cursor-pointer">Cerrar</button>
     </div>
   </div>
 
